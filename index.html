@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Älykeittiö – demo</title>
+<style>
+/* VOICE: rauhallinen, lämmin, tuotemainen demo
+   IDEA: keittiön välitilan näyttö ja sitä ohjaava puhelin rinnakkain
+   PICTURE: itse näyttö (resepti, takka, kello, ajastin) täyttää suurimman osan ruudusta
+   COLOUR and TYPE: hiilenmusta, lämmin valkoinen, tulen oranssi; järjestelmäfontti
+   LAYOUT: vaakatasossa näyttö vasemmalla ja ohjain oikealla, kapeassa näytössä ohjain alhaalta avautuvana */
+:root{--bg:#0e0d0c;--fg:#f4efe8;--muted:#a59d93;--accent:#ff8a2a;--card:#221e19;--panel:#16130f}
+*{box-sizing:border-box;min-width:0;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#050505;color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.app{display:flex;height:100%;gap:0}
+.screen{position:relative;flex:1;container-type:size;background:var(--bg);overflow:hidden}
+.view{position:absolute;inset:0;display:none}
+.view.active{display:flex}
+#v-resepti{padding:5cqh 4cqw;gap:4cqw}
+#v-resepti .main{flex:2;display:flex;flex-direction:column;justify-content:center}
+#v-resepti .side{flex:1;border-left:1px solid #2b2824;padding-left:3cqw;display:flex;flex-direction:column;justify-content:center}
+.r-title{font-size:4.4cqh;font-weight:700}
+.r-count{color:var(--accent);font-size:3.2cqh;margin:1.5cqh 0 3cqh;font-variant-numeric:tabular-nums}
+.r-step{font-size:7cqh;line-height:1.2;font-weight:600}
+.r-next{color:var(--muted);font-size:3cqh;margin-top:4cqh}
+.side h3{font-size:2.6cqh;color:var(--muted);font-weight:600;margin-bottom:1.5cqh}
+.side li{font-size:2.9cqh;list-style:none;padding:.8cqh 0;border-bottom:1px solid #22201d}
+.dots{display:flex;gap:.9cqh;margin-top:4cqh}
+.dots span{width:1.5cqh;height:1.5cqh;border-radius:50%;background:#3a352f}
+.dots span.on{background:var(--accent)}
+#v-takka{background:#000}
+#fire{width:100%;height:100%;display:block}
+#v-kello,#v-ajastin{flex-direction:column;align-items:center;justify-content:center}
+.big{font-size:28cqh;font-weight:200;font-variant-numeric:tabular-nums}
+.sub{font-size:4cqh;color:var(--muted);margin-top:2cqh;text-align:center;padding:0 4cqw}
+.done{animation:blink 1s steps(2) infinite;color:var(--accent)}
+@keyframes blink{50%{opacity:.25}}
+#pill{position:absolute;top:3cqh;right:3cqw;background:rgba(20,18,16,.85);border:1px solid #3a352f;border-radius:999px;padding:1.2cqh 2.4cqh;font-size:3.6cqh;font-variant-numeric:tabular-nums;display:none;z-index:5}
+#pill.show{display:block}
+.tag{position:absolute;left:3cqw;bottom:2.4cqh;font-size:max(11px,1.9cqh);color:#6e665d;z-index:5}
+#micFab{position:absolute;left:2cqw;top:2.5cqh;z-index:6;width:max(48px,9cqh);height:max(48px,9cqh);border-radius:50%;border:1px solid #3a352f;background:rgba(40,36,31,.85);color:#fff;font-size:max(22px,4.5cqh);cursor:pointer}
+#micFab.on{background:#ff8a2a;box-shadow:0 0 0 6px rgba(255,138,42,.25);animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 14px rgba(255,138,42,0)}}
+.fsbtn{position:absolute;right:2cqw;bottom:2cqh;z-index:6;background:rgba(40,36,31,.8);color:var(--fg);border:1px solid #3a352f;border-radius:10px;padding:10px 14px;font:600 14px system-ui;min-height:44px}
+</style>
+<div class="app">
+  <main class="screen" id="screen" aria-label="Keittiön välitilanäyttö">
+    <section id="v-resepti" class="view">
+      <div class="main">
+        <div class="r-title" id="rTitle"></div>
+        <div class="r-count" id="rCount"></div>
+        <div class="r-step" id="rStep"></div>
+        <div class="r-next" id="rNext"></div>
+        <div class="dots" id="rDots"></div>
+      </div>
+      <div class="side"><h3>Ainekset</h3><ul id="rIng"></ul></div>
+    </section>
+    <section id="v-takka" class="view"><canvas id="fire"></canvas></section>
+    <section id="v-kello" class="view"><div class="big" id="clock">00.00</div><div class="sub" id="date"></div></section>
+    <section id="v-ajastin" class="view"><div class="big" id="tBig">--.--</div><div class="sub" id="tLabel"></div></section>
+    <div id="pill"></div>
+    <div class="tag">Demo – reseptit ovat esimerkkejä</div>
+    <button class="fsbtn" id="toggle">Piilota ohjain</button>
+    <button id="micFab" aria-label="Puheohjaus" title="Puheohjaus">🎤</button>
+  </main>
+
+<style>
+.phone{width:360px;flex:none;background:var(--panel);overflow-y:auto;padding:18px 16px 28px;border-left:1px solid #2b2620;transition:transform .25s ease}
+.phone h1{font-size:20px;margin-bottom:2px}
+.phone .hint{font-size:13px;color:var(--muted);margin-bottom:14px}
+.card{background:var(--card);border-radius:16px;padding:14px;margin-bottom:12px}
+.card h2{font-size:13px;color:var(--muted);margin-bottom:10px;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.grid.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.phone button,.phone select,.phone input{font:inherit;color:var(--fg)}
+.phone button{background:#2f2922;border:0;border-radius:12px;padding:14px 6px;font-size:16px;font-weight:600;min-height:48px;cursor:pointer}
+.phone button:active{transform:scale(.97)}
+.phone button:focus-visible,.phone select:focus-visible,.phone input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.phone button.on{background:var(--accent);color:#1b1008}
+.phone select,.phone input{width:100%;background:#2f2922;border:0;border-radius:12px;padding:13px;font-size:16px;margin-bottom:10px}
+.step{font-size:16px;line-height:1.35;margin:4px 0 12px}
+.count{color:var(--accent);font-size:13px}
+.timer{font-size:32px;font-variant-numeric:tabular-nums;text-align:center;margin:4px 0 10px}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.stop{background:#5a2320!important;width:100%;margin-top:10px}
+.app.hidepanel .phone{display:none}
+@media (max-width:820px),(orientation:portrait){
+  .app{flex-direction:column}
+  .screen{flex:none;height:min(56.25vw,55vh)}
+  .phone{width:100%;flex:1;border-left:0;border-top:1px solid #2b2620}
+  .app.hidepanel .screen{height:100%}
+}
+@media (max-width:600px){
+  .fsbtn{padding:6px 10px;font-size:12px;min-height:34px;bottom:1.5cqh;right:2cqw}
+  #v-resepti .side{display:none}
+  .tag{display:none}
+}
+</style>
+  <aside class="phone" aria-label="Puhelimen ohjain">
+    <h1>Puhelimen ohjain</h1>
+    <p class="hint">Näin ohjain toimii puhelimessa. Myös näppäimistö toimii: nuolet, 1–4, T ja Esc.</p>
+    <div class="card"><h2>Puheohjaus (AI)</h2>
+      <input id="say" type="text" enterkeyhint="send" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Napauta ja sanele komento 🎙️" aria-label="Sanele tai kirjoita komento" style="margin-bottom:10px">
+      <button id="mic" style="width:100%">🎤 Jatkuva puheohjaus</button>
+      <p class="hint" id="micInfo" style="margin:10px 0 0">iPadilla: napauta kenttää ja paina näppäimistön mikrofonia. Sano esimerkiksi "seuraava", "takka", "ajastin viisi minuuttia" tai "pysäytä".</p>
+    </div>
+    <div class="card"><h2>Näkymä</h2>
+      <div class="grid">
+        <button data-view="resepti">Resepti</button><button data-view="takka">Takka</button>
+        <button data-view="kello">Kello</button><button data-view="ajastin">Ajastin</button>
+      </div>
+    </div>
+    <div class="card"><h2>Resepti</h2>
+      <select id="recipe" aria-label="Valitse resepti"></select>
+      <div class="count" id="count"></div>
+      <div class="step" id="step"></div>
+      <div class="row"><button id="prev">‹ Edellinen</button><button id="next">Seuraava ›</button></div>
+    </div>
+    <div class="card"><h2>Ajastin</h2>
+      <div class="timer" id="timer">--.--</div>
+      <div class="grid g3">
+        <button data-min="1">1 min</button><button data-min="3">3 min</button><button data-min="5">5 min</button>
+        <button data-min="10">10 min</button><button data-min="15">15 min</button><button data-min="18">18 min</button>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <input id="custom" type="number" inputmode="decimal" min="0.5" max="600" step="0.5" placeholder="Minuutit" aria-label="Omat minuutit">
+        <button id="setCustom">Aseta</button>
+      </div>
+      <button class="stop" id="stop">Pysäytä ajastin</button>
+    </div>
+  </aside>
+</div>
+
+<script>
+{
+const recipes = [
+  { title:"Kermasienirisotto", ingredients:["300 g risottoriisiä","250 g herkkusieniä","1 sipuli","2 valkosipulinkynttä","1 l kasvislientä","1 dl kermaa","50 g parmesaania","2 rkl voita"],
+    steps:["Kuumenna voi kattilassa keskilämmöllä.","Lisää viipaloidut sienet ja paista, kunnes neste on haihtunut.","Lisää hienonnettu sipuli ja valkosipuli. Kuullota 2 minuuttia.","Lisää risottoriisi ja sekoita, kunnes jyvät kiiltävät.","Lisää kuumaa lientä kauhallinen kerrallaan. Sekoita, kunnes neste imeytyy.","Jatka liemen lisäämistä noin 18 minuuttia, kunnes riisi on kypsää.","Sekoita joukkoon kerma ja raastettu parmesaani.","Mausta suolalla ja pippurilla. Anna levätä 2 minuuttia ja tarjoile."] },
+  { title:"Kanakeitto", ingredients:["500 g kananpojan fileetä","4 perunaa","2 porkkanaa","1 sipuli","1,5 l vettä","2 kanaliemikuutiota","tilliä"],
+    steps:["Kuumenna vesi kiehuvaksi ja lisää liemikuutiot.","Lisää kuutioidut perunat, porkkanat ja sipuli.","Keitä 10 minuuttia.","Lisää kuutioitu kana ja keitä vielä 10 minuuttia.","Mausta ja lisää tilli juuri ennen tarjoilua."] }
+];
+const VIEWS = ["resepti","takka","kello","ajastin"];
+const st = { view:"resepti", recipe:0, step:0, timerEnd:null, timerLabel:null };
+const $ = id => document.getElementById(id);
+let alarmed = false, audioCtx = null;
+
+function send(action, value) {
+  const r = recipes[st.recipe];
+  if (action === "view" && VIEWS.includes(value)) st.view = value;
+  else if (action === "next") { if (st.step < r.steps.length - 1) st.step++; st.view = "resepti"; }
+  else if (action === "prev") { if (st.step > 0) st.step--; st.view = "resepti"; }
+  else if (action === "recipe") { st.recipe = value; st.step = 0; st.view = "resepti"; }
+  else if (action === "timer" && value > 0 && value <= 600) { st.timerEnd = Date.now() + Math.round(value * 60000); st.timerLabel = value + " min"; alarmed = false; unlockAudio(); }
+  else if (action === "timerStop") { st.timerEnd = null; st.timerLabel = null; }
+  render(); tick();
+}
+
+function render() {
+  const r = recipes[st.recipe];
+  document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === "v-" + st.view));
+  $("rTitle").textContent = r.title;
+  $("rCount").textContent = `Vaihe ${st.step + 1} / ${r.steps.length}`;
+  $("rStep").textContent = r.steps[st.step];
+  $("rNext").textContent = st.step < r.steps.length - 1 ? "Seuraavaksi: " + r.steps[st.step + 1] : "Viimeinen vaihe – hyvää ruokahalua!";
+  $("rIng").innerHTML = "";
+  r.ingredients.forEach(i => { const li = document.createElement("li"); li.textContent = i; $("rIng").appendChild(li); });
+  $("rDots").innerHTML = r.steps.map((_, i) => `<span class="${i <= st.step ? "on" : ""}"></span>`).join("");
+  document.querySelectorAll("[data-view]").forEach(b => b.classList.toggle("on", b.dataset.view === st.view));
+  $("recipe").value = String(st.recipe);
+  $("count").textContent = `Vaihe ${st.step + 1} / ${r.steps.length}`;
+  $("step").textContent = r.steps[st.step];
+}
+
+const fmt = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return String(Math.floor(s / 60)).padStart(2, "0") + "." + String(s % 60).padStart(2, "0"); };
+
+function unlockAudio() {
+  try { audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); if (audioCtx.state === "suspended") audioCtx.resume(); } catch (e) {}
+}
+function beep() {
+  try {
+    if (!audioCtx) return;
+    for (let i = 0; i < 3; i++) {
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.frequency.value = 880; o.connect(g); g.connect(audioCtx.destination);
+      const t = audioCtx.currentTime + i * 0.35;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.3, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.25);
+      o.start(t); o.stop(t + 0.3);
+    }
+  } catch (e) {}
+}
+
+function tick() {
+  const now = new Date();
+  $("clock").textContent = String(now.getHours()).padStart(2, "0") + "." + String(now.getMinutes()).padStart(2, "0");
+  $("date").textContent = now.toLocaleDateString("fi-FI", { weekday:"long", day:"numeric", month:"long" });
+  if (st.timerEnd) {
+    const left = st.timerEnd - Date.now();
+    const txt = left > 0 ? fmt(left) : "Valmis!";
+    $("tBig").textContent = txt; $("tBig").classList.toggle("done", left <= 0);
+    $("tLabel").textContent = st.timerLabel || "";
+    $("pill").textContent = "⏱ " + txt; $("pill").classList.toggle("show", st.view !== "ajastin");
+    $("timer").textContent = txt;
+    if (left <= 0 && !alarmed) { alarmed = true; beep(); }
+  } else {
+    $("tBig").textContent = "--.--"; $("tBig").classList.remove("done");
+    $("tLabel").textContent = "Ei ajastinta. Aseta ajastin ohjaimesta.";
+    $("pill").classList.remove("show"); $("timer").textContent = "--.--";
+  }
+}
+
+$("recipe").innerHTML = recipes.map((r, i) => `<option value="${i}">${r.title}</option>`).join("");
+document.querySelectorAll("[data-view]").forEach(b => b.onclick = () => send("view", b.dataset.view));
+document.querySelectorAll("[data-min]").forEach(b => b.onclick = () => send("timer", Number(b.dataset.min)));
+$("prev").onclick = () => send("prev");
+$("next").onclick = () => send("next");
+$("stop").onclick = () => send("timerStop");
+$("setCustom").onclick = () => { const v = Number($("custom").value.replace(",", ".")); if (v > 0) { send("timer", v); $("custom").value = ""; $("custom").blur(); } };
+$("recipe").onchange = e => send("recipe", Number(e.target.value));
+$("toggle").onclick = () => { const h = document.querySelector(".app").classList.toggle("hidepanel"); $("toggle").textContent = h ? "Näytä ohjain" : "Piilota ohjain"; };
+document.addEventListener("keydown", e => {
+  if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
+  const k = e.key;
+  if (k === "ArrowRight") send("next"); else if (k === "ArrowLeft") send("prev");
+  else if (k >= "1" && k <= "4") send("view", VIEWS[Number(k) - 1]);
+  else if (k.toLowerCase() === "t") send("timer", 5); else if (k === "Escape") send("timerStop");
+});
+render(); tick(); setInterval(tick, 250);
+
+// Puheohjaus: selaimen puheentunnistus, suomeksi
+const NUM = { yksi:1, yhden:1, kaksi:2, kahden:2, kolme:3, kolmen:3, neljä:4, neljän:4, viisi:5, viiden:5, kuusi:6, kuuden:6, seitsemän:7, kahdeksan:8, yhdeksän:9, kymmenen:10, viisitoista:15, kaksikymmentä:20, puoli:0.5 };
+function handleSpeech(text) {
+  const t = text.toLowerCase();
+  $("micInfo").textContent = "Kuulin: ”" + text + "”";
+  if (/pysäytä|lopeta ajastin|stop/.test(t)) return send("timerStop");
+  if (/ajastin|minuutti|minsa/.test(t)) {
+    let m = t.match(/(\d+[.,]?\d*)/);
+    let v = m ? Number(m[1].replace(",", ".")) : null;
+    if (v === null) for (const w in NUM) if (t.includes(w)) { v = NUM[w]; break; }
+    if (v) return send("timer", v);
+    return send("view", "ajastin");
+  }
+  if (/seuraava|eteenpäin|next/.test(t)) return send("next");
+  if (/edellinen|takaisin|taaksepäin/.test(t)) return send("prev");
+  if (/takka|tuli|tunnelma/.test(t)) return send("view", "takka");
+  if (/kello|aika/.test(t)) return send("view", "kello");
+  if (/resepti|ohje/.test(t)) return send("view", "resepti");
+  if (/kana/.test(t)) return send("recipe", 1);
+  if (/risotto|sieni/.test(t)) return send("recipe", 0);
+}
+// Sanelukenttä: toimii iPadin ja iPhonen näppäimistön sanelulla missä tahansa
+let sayTimer = null, lastSaid = "";
+function runSaid() {
+  const v = $("say").value.trim();
+  if (!v || v === lastSaid) return;
+  lastSaid = v; handleSpeech(v);
+  setTimeout(() => { if ($("say").value.trim() === v) $("say").value = ""; lastSaid = ""; }, 400);
+}
+$("say").addEventListener("input", () => { clearTimeout(sayTimer); sayTimer = setTimeout(runSaid, 1300); });
+$("say").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); clearTimeout(sayTimer); runSaid(); } });
+
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null, listening = false, heard = false;
+const info = t => { $("micInfo").textContent = t; };
+const ERR = {
+  "not-allowed": "Mikrofonin käyttö estettiin. Salli mikrofoni selaimen asetuksista tai avaa demo omasta HTTPS-osoitteesta.",
+  "service-not-allowed": "Puheentunnistus ei ole käytössä. iPhonessa ja iPadissa kytke päälle Asetukset → Siri (ja Sanelu) ja yritä uudelleen.",
+  "audio-capture": "Mikrofonia ei löytynyt.",
+  "network": "Puheentunnistus vaatii nettiyhteyden.",
+  "no-speech": "En kuullut puhetta – yritä uudelleen lähempänä."
+};
+function stopMic(msg) {
+  listening = false; try { rec && rec.abort(); } catch (e) {}
+  $("mic").textContent = "🎤 Jatkuva puheohjaus"; $("mic").classList.remove("on"); $("micFab").classList.remove("on");
+  if (msg) info(msg);
+}
+function startOnce() {
+  rec = new SR(); rec.lang = "fi-FI"; rec.continuous = true; rec.interimResults = false; rec.maxAlternatives = 1;
+  rec.onstart = () => info(heard ? "Kuuntelen seuraavaa komentoa…" : "Kuuntelen… sano esimerkiksi ”seuraava”.");
+  rec.onresult = e => { for (let i = e.resultIndex || 0; i < e.results.length; i++) { const r = e.results[i]; if (r.isFinal) { heard = true; handleSpeech(r[0].transcript.trim()); } } };
+  rec.onerror = e => {
+    if (e.error === "no-speech" || e.error === "aborted") return;
+    stopMic((ERR[e.error] || "Virhe puheentunnistuksessa: ") + (ERR[e.error] ? "" : e.error));
+  };
+  rec.onend = () => { if (listening) setTimeout(() => { if (listening) { try { startOnce(); } catch (e) { stopMic("Puheohjaus pysähtyi – paina mikrofonia uudelleen."); } } }, 250); };
+  rec.start();
+}
+function toggleMic() {
+  if (!SR) { info("Tämä selain ei tue puheentunnistusta. Kokeile Safaria (iPad/iPhone) tai Chromea/Edgeä (tietokone)."); return; }
+  if (listening) return stopMic("Puheohjaus pois päältä.");
+  if (window.self !== window.top) info("Huom: demo on upotettu toiselle sivulle, jolloin selain voi estää mikrofonin. Jos mitään ei tapahdu, avaa demo omasta osoitteesta.");
+  try {
+    listening = true; unlockAudio(); startOnce();
+    $("mic").textContent = "⏹ Lopeta puheohjaus"; $("mic").classList.add("on"); $("micFab").classList.add("on");
+    setTimeout(() => { if (listening && !heard && $("micInfo").textContent.startsWith("Huom")) info("Mikrofoni ei käynnistynyt tässä näkymässä. Avaa demo omasta HTTPS-osoitteesta (esim. GitHub Pages)."); }, 6000);
+  } catch (e) { stopMic("Puheohjausta ei voitu käynnistää: " + e.message); }
+}
+$("mic").onclick = toggleMic;
+$("micFab").onclick = toggleMic;
+
+// Takka-animaatio
+const canvas = $("fire"), ctx = canvas.getContext("2d");
+const W = 140, H = 80, buf = document.createElement("canvas"); buf.width = W; buf.height = H;
+const bctx = buf.getContext("2d"), img = bctx.createImageData(W, H), px = new Uint8Array(W * H), pal = [];
+for (let i = 0; i < 37; i++) { const t = i / 36; pal.push([Math.min(255, Math.round(255 * Math.min(1, t * 2.2))), Math.round(255 * Math.max(0, Math.min(1, (t - 0.35) * 1.6))), Math.round(255 * Math.max(0, (t - 0.8) * 3))]); }
+function fireStep() {
+  for (let x = 0; x < W; x++) for (let y = 1; y < H; y++) {
+    const src = y * W + x, p = px[src];
+    if (p === 0) { px[src - W] = 0; continue; }
+    const rnd = Math.round(Math.random() * 3) & 3;
+    px[Math.max(0, src - rnd + 1 - W)] = Math.max(0, p - (Math.random() < 0.42 ? 1 : 0));
+  }
+  for (let x = 0; x < W; x++) px[(H - 1) * W + x] = 30 + Math.floor(Math.random() * 7);
+  for (let i = 0; i < W * H; i++) { const c = pal[px[i]], o = i * 4; img.data[o] = c[0]; img.data[o + 1] = c[1]; img.data[o + 2] = c[2]; img.data[o + 3] = 255; }
+  bctx.putImageData(img, 0, 0);
+}
+function draw() {
+  if (st.view === "takka") {
+    const sw = canvas.clientWidth, sh = canvas.clientHeight;
+    if (canvas.width !== sw || canvas.height !== sh) { canvas.width = sw; canvas.height = sh; }
+    fireStep();
+    const w = canvas.width, h = canvas.height;
+    ctx.fillStyle = "#000"; ctx.fillRect(0, 0, w, h);
+    ctx.filter = "blur(" + Math.max(2, Math.round(w / 220)) + "px)";
+    ctx.drawImage(buf, 0, 0, W, H, -w * 0.05, h * 0.1, w * 1.1, h * 0.9);
+    ctx.filter = "none";
+    const glow = ctx.createLinearGradient(0, h * 0.8, 0, h);
+    glow.addColorStop(0, "rgba(255,120,20,0)"); glow.addColorStop(1, "rgba(255,90,10,0.55)");
+    ctx.fillStyle = glow; ctx.fillRect(0, h * 0.8, w, h * 0.2);
+    for (const [cx, cy, len, rot] of [[0.30, 0.93, 0.26, -0.12], [0.70, 0.93, 0.26, 0.12], [0.50, 0.90, 0.30, 0.02]]) {
+      ctx.save(); ctx.translate(w * cx, h * cy); ctx.rotate(rot);
+      ctx.fillStyle = "#2b1709"; ctx.beginPath(); ctx.ellipse(0, 0, w * len / 2, h * 0.028, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 0.5; ctx.fillStyle = "#ff7a1a"; ctx.beginPath(); ctx.ellipse(0, -h * 0.012, w * len / 2.4, h * 0.006, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.restore(); ctx.globalAlpha = 1;
+    }
+  }
+  setTimeout(() => requestAnimationFrame(draw), 40);
+}
+draw();
+}
+</script>
+</body>
+</html>
