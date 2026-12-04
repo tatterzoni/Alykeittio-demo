@@ -210,15 +210,15 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 <script>
 {
 const recipes = [
-  { e:"🍄", title:"Kermasienirisotto", keys:["risotto","sieni"], ingredients:["300 g risottoriisiä","250 g herkkusieniä","1 sipuli","2 valkosipulinkynttä","1 l kasvislientä","1 dl kermaa","50 g parmesaania","2 rkl voita"],
+  { e:"🍄", title:"Kermasienirisotto", keys:["risotto","sieni","herkkusieni"], ingredients:["300 g risottoriisiä","250 g herkkusieniä","1 sipuli","2 valkosipulinkynttä","1 l kasvislientä","1 dl kermaa","50 g parmesaania","2 rkl voita"],
     steps:["Kuumenna voi kattilassa keskilämmöllä.","Lisää viipaloidut sienet ja paista, kunnes neste on haihtunut.","Lisää hienonnettu sipuli ja valkosipuli. Kuullota 2 minuuttia.","Lisää risottoriisi ja sekoita, kunnes jyvät kiiltävät.","Lisää kuumaa lientä kauhallinen kerrallaan. Sekoita, kunnes neste imeytyy.","Jatka liemen lisäämistä noin 18 minuuttia, kunnes riisi on kypsää.","Sekoita joukkoon kerma ja raastettu parmesaani.","Mausta suolalla ja pippurilla. Anna levätä 2 minuuttia ja tarjoile."] },
-  { e:"🍲", title:"Kanakeitto", keys:["kana"], ingredients:["500 g kananpojan fileetä","4 perunaa","2 porkkanaa","1 sipuli","1,5 l vettä","2 kanaliemikuutiota","tilliä"],
+  { e:"🍲", title:"Kanakeitto", keys:["kana","broileri","kanaa"], ingredients:["500 g kananpojan fileetä","4 perunaa","2 porkkanaa","1 sipuli","1,5 l vettä","2 kanaliemikuutiota","tilliä"],
     steps:["Kuumenna vesi kiehuvaksi ja lisää liemikuutiot.","Lisää kuutioidut perunat, porkkanat ja sipuli.","Keitä 10 minuuttia.","Lisää kuutioitu kana ja keitä vielä 10 minuuttia.","Mausta ja lisää tilli juuri ennen tarjoilua."] },
-  { e:"🐟", title:"Lohikeitto", keys:["lohi"], ingredients:["400 g lohifileetä","6 perunaa","1 purjo","1 l vettä","1 kalaliemikuutio","2 dl ruokakermaa","tilliä"],
+  { e:"🐟", title:"Lohikeitto", keys:["lohi","kalakeitto","kala"], ingredients:["400 g lohifileetä","6 perunaa","1 purjo","1 l vettä","1 kalaliemikuutio","2 dl ruokakermaa","tilliä"],
     steps:["Kuumenna vesi ja lisää kalaliemikuutio.","Lisää kuutioidut perunat ja purjo. Keitä 10 minuuttia.","Lisää paloiteltu lohi ja keitä hiljaa 5 minuuttia.","Lisää kerma ja kuumenna, mutta älä keitä.","Mausta ja ripottele päälle tilliä."] },
-  { e:"🍝", title:"Jauhelihakastike", keys:["jauheliha","kastike","pasta"], ingredients:["400 g naudan jauhelihaa","1 sipuli","1 porkkana","400 g tomaattimurskaa","1 dl vettä","pastaa"],
+  { e:"🍝", title:"Jauhelihakastike", keys:["jauheliha","kastike","pasta","spagetti","spaghetti","makaroni","bolognese"], ingredients:["400 g naudan jauhelihaa","1 sipuli","1 porkkana","400 g tomaattimurskaa","1 dl vettä","pastaa"],
     steps:["Ruskista jauheliha pannulla.","Lisää hienonnettu sipuli ja raastettu porkkana. Paista 3 minuuttia.","Lisää tomaattimurska ja vesi.","Hauduta miedolla lämmöllä 15 minuuttia.","Keitä pasta pakkauksen ohjeen mukaan ja tarjoile."] },
-  { e:"🥞", title:"Pannukakku", keys:["pannukak","pannari"], ingredients:["4 dl maitoa","2 munaa","2 dl vehnäjauhoja","1 rkl sokeria","½ tl suolaa","50 g voita"],
+  { e:"🥞", title:"Pannukakku", keys:["pannukak","pannari","lettu","letut","räiskäle","jälkiruoka"], ingredients:["4 dl maitoa","2 munaa","2 dl vehnäjauhoja","1 rkl sokeria","½ tl suolaa","50 g voita"],
     steps:["Kuumenna uuni 225 asteeseen.","Vatkaa maito, munat, sokeri ja suola.","Lisää jauhot vähitellen vatkaten.","Sulata voi uunipellillä ja kaada taikina päälle.","Paista uunin keskitasolla noin 25 minuuttia."] }
 ];
 const VIEWS = ["koti","resepti","takka","kello","ajastin","asetukset"];
@@ -351,10 +351,17 @@ render(); tick(); setInterval(tick, 250);
 // Puheohjaus
 let toastT = null;
 const info = (t, keep) => { const el = $("toast"); el.textContent = t; el.classList.add("show"); clearTimeout(toastT); if (!keep) toastT = setTimeout(() => el.classList.remove("show"), 4500); };
-const NUM = { yksi:1, yhden:1, kaksi:2, kahden:2, kolme:3, kolmen:3, neljä:4, neljän:4, viisi:5, viiden:5, kuusi:6, kuuden:6, seitsemän:7, kahdeksan:8, yhdeksän:9, kymmenen:10, viisitoista:15, kaksikymmentä:20, kolmekymmentä:30, puoli:0.5 };
+const NUM = { yksi:1, yhden:1, yhdeksi:1, kaksi:2, kahden:2, kahdeksi:2, kolme:3, kolmen:3, kolmeksi:3, neljä:4, neljän:4, neljäksi:4, viisi:5, viiden:5, viideksi:5, kuusi:6, kuuden:6, kuudeksi:6, seitsemän:7, seitsemäksi:7, kahdeksan:8, kahdeksaksi:8, yhdeksän:9, yhdeksäksi:9, kymmenen:10, kymmeneksi:10, yksitoista:11, kaksitoista:12, kolmetoista:13, neljätoista:14, viisitoista:15, viidentoista:15, viideksitoista:15, kaksikymmentä:20, kahdenkymmenen:20, kahdeksikymmeneksi:20, kaksikymmentäviisi:25, kolmekymmentä:30, kolmenkymmenen:30, kolmeksikymmeneksi:30, neljäkymmentä:40, neljäkymmentäviisi:45, kuusikymmentä:60, puoli:0.5 };
 const NUMKEYS = Object.keys(NUM).sort((a, b) => b.length - a.length);
 function spokenNumber(t) { const m = t.match(/(\d+[.,]?\d*)/); if (m) return Number(m[1].replace(",", ".")); for (const w of NUMKEYS) if (t.includes(w)) return NUM[w]; return null; }
-const CMDS = ["seuraava","edellinen","takaisin","takka","kello","ajastin","lisää","vähennä","käynnistä","pysäytä","koti","asetukset","ainekset","resepti","risotto","kanakeitto","lohikeitto","jauheliha","pannukakku","minuuttia"];
+// minuutit puheesta: "puoli tuntia" = 30, "tunti" = 60, "vartti" = 15, muuten luku minuutteina
+function spokenMinutes(t, n) {
+  if (/puol(i|en|eksi) tun/.test(t)) return 30;
+  if (/tunt|tunni/.test(t)) return 60 * (n && n >= 1 ? n : 1);
+  if (/vart/.test(t)) return 15 * (n && n >= 1 ? n : 1);
+  return n;
+}
+const CMDS = ["seuraava","seuraavaan","edellinen","edelliseen","takaisin","taaksepäin","eteenpäin","jatka","toista","takka","tunnelma","kello","kellonaika","ajastin","munakello","lisää","vähennä","pidennä","lyhennä","käynnistä","pysäytä","lopeta","kuittaa","koti","etusivu","asetukset","ainekset","resepti","reseptit","suosikit","risotto","sienirisotto","kanakeitto","lohikeitto","kalakeitto","jauheliha","jauhelihakastike","spagetti","pannukakku","minuuttia","minuutiksi","tuntia","sulje","valot","kirkkaammaksi","himmeämmäksi"];
 function lev(a, b) { const m = a.length, n = b.length, d = Array.from({ length: m + 1 }, (_, i) => [i]); for (let j = 1; j <= n; j++) d[0][j] = j; for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return d[m][n]; }
 function fuzzy(t) {
   return t.split(/\s+/).map(w => {
@@ -368,21 +375,40 @@ function handleSpeech(text, again) {
   const t = String(text).toLowerCase().replace(/[.,!?;:"”“]/g, " ").replace(/\s+/g, " ").trim(), n = spokenNumber(t);
   if (!t) return info("En kuullut komentoa – yritä uudelleen.");
   if (!again) info("Kuulin: ”" + String(text).trim() + "”");
-  if (/pysäytä|lopeta|stop|kuittaa/.test(t)) return send("timerStop");
-  if (/käynnistä|aloita ajastin|start|käyntiin/.test(t)) return send("timerStart");
-  if (/lisää|plus|enemmän/.test(t)) return send("timerAdj", n || 1);
-  if (/vähennä|miinus|vähemmän/.test(t)) return send("timerAdj", -(n || 1));
-  if (/ajastin|munakello/.test(t)) return n ? send("timer", n) : send("view", "ajastin");
-  if (/minuut|minsa/.test(t) && n) return st.view === "ajastin" && !st.timerEnd ? send("timerSet", n) : send("timer", n);
-  if (/seuraava|eteenpäin|next/.test(t)) return send("next");
-  if (/edellinen|takaisin|taaksepäin/.test(t)) return send("prev");
-  if (/koti|etusivu|alkuun/.test(t)) return send("view", "koti");
-  if (/takka|tuli|tunnelma/.test(t)) return send("view", "takka");
-  if (/kello|paljonko kello/.test(t)) return send("view", "kello");
-  if (/asetu/.test(t)) return send("view", "asetukset");
-  if (/ainek/.test(t)) { send("view", "resepti"); return $("sheet").classList.add("show"); }
+  const has = re => re.test(t);
+  // ajastimen pysäytys ja kuittaus
+  if (has(/pysäytä|pysähdy|\bseis\b|\bstop\b|lopeta|kuittaa|nollaa|sammuta ajastin|ajastin pois|riittää/)) return send("timerStop");
+  // suosikit
+  if (has(/suosikkeihin|tykkää|tallenna|merkitse suosikiksi/)) { fav.add(st.recipe); render(); return info("Lisätty suosikkeihin: " + recipes[st.recipe].title); }
+  if (has(/suosik/)) { st.filter = "fav"; return send("view", "koti"); }
+  // valot ja kirkkaus
+  if (has(/kirkkaam|lisää valoa|kirkkautta|isompi kirkkaus/)) { const r = $("bright"); r.value = Math.min(100, +r.value + 20); r.oninput({ target: r }); return info("Kirkkaus " + r.value + " %"); }
+  if (has(/himme|vähemmän valoa|tummemm/)) { const r = $("bright"); r.value = Math.max(40, +r.value - 20); r.oninput({ target: r }); return info("Kirkkaus " + r.value + " %"); }
+  if (has(/(valot|valo|led)\s*(päälle|päällä|on)|sytytä valot|laita valot/)) { setSw($("swLed"), true); $("led").classList.remove("off"); return info("LED-valo päällä"); }
+  if (has(/(valot|valo|led)\s*(pois|kiinni|off)|sammuta valot|valot sammuksiin/)) { setSw($("swLed"), false); $("led").classList.add("off"); return info("LED-valo pois"); }
+  // ajastin
+  if (has(/käynnistä|käyntiin|\bstart\b|aloita ajastin|ajastin päälle|laita ajastin päälle|aloita laskenta|laske aika/)) return send("timerStart");
+  if (has(/lisää|\bplus\b|enemmän|pidennä|lisäaika|lisäaikaa/)) return send("timerAdj", spokenMinutes(t, n) || 1);
+  if (has(/vähennä|miinus|vähemmän|lyhennä/)) return send("timerAdj", -(spokenMinutes(t, n) || 1));
+  const mins = spokenMinutes(t, n);
+  const runTimer = m => { send("timer", m); if (st.view !== "resepti") send("view", "ajastin"); };
+  if (has(/ajastin|ajastimen|munakello|aseta aika|laita aika|herätä|muistuta/)) return mins ? runTimer(mins) : send("view", "ajastin");
+  if (has(/minuut|minsa|minuutiks|tunt|tunni|vart/) && mins) return st.view === "ajastin" && !st.timerEnd ? send("timerSet", mins) : runTimer(mins);
+  // ainekset
+  if (has(/ainek|ainesos|mitä tarvi|tarvikkeet|ostoslista|ainesluettelo|mitä tarvitaan/)) { send("view", "resepti"); return $("sheet").classList.add("show"); }
+  if (has(/\bsulje\b|piilota|kiinni/)) { if ($("sheet").classList.contains("show")) return $("sheet").classList.remove("show"); return send("view", "koti"); }
+  // navigointi
+  if (has(/takaisin alkuun|etusivu|kotiin|\bkoti\b|alkuun|valikko|kaikki reseptit|reseptilista|\breseptit\b/)) { st.filter = "all"; return send("view", "koti"); }
+  if (has(/seuraava|seuraavaan|eteenpäin|\bnext\b|\bjatka|jatketaan|mitä seuraavaksi|mitä sitten|tehty|valmis|\bok\b|okei|selvä/)) return send("next");
+  if (has(/edellinen|edelliseen|takaisin|taaksepäin|\bpalaa|peruuta|\bback\b/)) return send("prev");
+  if (has(/toista|uudestaan|uudelleen|mikä oli|mitä piti|lue vaihe|mikä vaihe/)) { send("view", "resepti"); return info(recipes[st.recipe].steps[st.step]); }
+  if (has(/ensimmäi|alusta/)) { st.step = 0; return send("view", "resepti"); }
+  if (has(/viimei/)) { st.step = recipes[st.recipe].steps.length - 1; return send("view", "resepti"); }
+  if (has(/takka|takkaan|\btuli\b|\btulet\b|nuotio|liekki|tunnelma|rentoudu|tunnelmointi/)) return send("view", "takka");
+  if (has(/kello|kellonaika|paljonko kello|mitä kello|mikä aika|aika nyt/)) return send("view", "kello");
+  if (has(/asetu|säädöt|säätö/)) return send("view", "asetukset");
   for (let i = 0; i < recipes.length; i++) if (recipes[i].keys.some(k => t.includes(k))) return send("open", i);
-  if (/resepti|ohje/.test(t)) return send("view", "resepti");
+  if (has(/resepti|ohje|avaa/)) return send("view", "resepti");
   if (!again) { const f = fuzzy(t); if (f !== t) return handleSpeech(f, true); }
   info("En tunnistanut komentoa ”" + String(text).trim() + "”. Kokeile esim. ”seuraava” tai ”ajastin”.");
 }
