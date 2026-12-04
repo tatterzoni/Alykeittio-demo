@@ -291,7 +291,13 @@ function startOnce() {
   rec.start();
 }
 function toggleMic() {
-  if (!SR) { info("Tämä selain ei tue puheentunnistusta. Kokeile Safaria (iPad/iPhone) tai Chromea/Edgeä (tietokone)."); return; }
+  if (!SR) {
+    // Ei selaimen puheentunnistusta (esim. Chrome iPadilla): avataan sanelukenttä
+    document.querySelector(".app").classList.remove("hidepanel");
+    $("say").focus();
+    info("Tämä selain ei tue suoraa puheentunnistusta. Paina näppäimistön mikrofonia ja sano komento – tai avaa demo Safarissa, jolloin 🎤 toimii yhdellä napautuksella.");
+    return;
+  }
   if (listening) return stopMic("Puheohjaus pois päältä.");
   if (window.self !== window.top) info("Huom: demo on upotettu toiselle sivulle, jolloin selain voi estää mikrofonin. Jos mitään ei tapahdu, avaa demo omasta osoitteesta.");
   try {
