@@ -3,279 +3,321 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0a09">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <title>Älykeittiö – demo</title>
 <style>
-/* VOICE: rauhallinen, lämmin, tuotemainen demo
-   IDEA: keittiön välitilan näyttö ja sitä ohjaava puhelin rinnakkain
-   PICTURE: itse näyttö (resepti, takka, kello, ajastin) täyttää suurimman osan ruudusta
-   COLOUR and TYPE: hiilenmusta, lämmin valkoinen, tulen oranssi; järjestelmäfontti
-   LAYOUT: vaakatasossa näyttö vasemmalla ja ohjain oikealla, kapeassa näytössä ohjain alhaalta avautuvana */
-:root{--bg:#0e0d0c;--fg:#f4efe8;--muted:#a59d93;--accent:#ff8a2a;--card:#221e19;--panel:#16130f}
+/* VOICE: lämmin, tuotemainen keittiönäyttö
+   IDEA: sosiaalisen median tuttu rakenne keittiöön – reseptit tarinoina, syöte, kelluva valikko
+   PICTURE: reseptin vaihe koko näytöllä tarinana, vaiheet edistymispalkkeina
+   COLOUR and TYPE: hiilenmusta, lämmin valkoinen, tulen oranssi–punainen; järjestelmäfontti
+   LAYOUT: yläpalkki + tarinarivi + syöte, kelluva pyöreä alavalikko, näkymät koko ruudulla */
+:root{--bg:#0b0a09;--fg:#f6f1ea;--muted:#a49a8f;--line:#211e1a;--card:#171513;--accent:#ff8a2a;--hot:#e8456b}
 *{box-sizing:border-box;min-width:0;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;background:#050505;color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+html,body{height:100%;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <style>
-.app{display:flex;height:100%;gap:0}
-.screen{position:relative;flex:1;container-type:size;background:var(--bg);overflow:hidden}
+.screen{position:fixed;inset:0;container-type:size;overflow:hidden}
+#led{position:absolute;left:0;right:0;top:0;height:6px;z-index:30;background:linear-gradient(180deg,rgba(255,200,130,.95),rgba(255,150,60,0));box-shadow:0 0 28px 10px rgba(255,170,90,.28);transition:opacity .4s;pointer-events:none}
+#led.off{opacity:0}
 .view{position:absolute;inset:0;display:none}
-.view.active{display:flex}
-#v-resepti{padding:3cqmin 4cqw;gap:4cqw}
-#v-resepti .main{flex:2;display:flex;flex-direction:column;justify-content:center}
-#v-resepti .side{flex:1;border-left:1px solid #2b2824;padding-left:3cqw;display:flex;flex-direction:column;justify-content:center}
-.r-title{font-size:4.4cqmin;font-weight:700}
-.r-count{color:var(--accent);font-size:3cqmin;margin:1cqmin 0 2.5cqmin;font-variant-numeric:tabular-nums}
-.r-step{font-size:6cqmin;line-height:1.2;font-weight:600}
-.r-next{color:var(--muted);font-size:2.8cqmin;margin-top:3cqmin}
-.side h3{font-size:2.6cqmin;color:var(--muted);font-weight:600;margin-bottom:1.5cqmin}
-.side li{font-size:2.9cqmin;list-style:none;padding:.8cqmin 0;border-bottom:1px solid #22201d}
-.dots{display:flex;gap:.9cqmin;margin-top:3cqmin}
-.dots span{width:1.5cqmin;height:1.5cqmin;border-radius:50%;background:#3a352f}
-.dots span.on{background:var(--accent)}
+.view.active{display:block}
+
+/* Koti */
+#v-koti{overflow-y:auto;padding-bottom:120px}
+.top{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;align-items:center;justify-content:space-between;padding:18px clamp(14px,3vw,32px) 6px}
+.top .ib{width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:50%}
+.top svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ttl{font-size:clamp(22px,3.4cqmin,30px);font-weight:800;display:flex;align-items:center;gap:6px;letter-spacing:-.01em}
+.ttl svg{width:18px;height:18px}
+.menu{position:absolute;top:62px;left:50%;transform:translateX(-50%);background:#1d1a17;border:1px solid #2c2823;border-radius:14px;padding:6px;display:none;z-index:6;min-width:200px}
+.menu.show{display:block}
+.menu button{display:block;width:100%;text-align:left;padding:12px 14px;border-radius:10px;font-size:16px}
+.menu button.on{background:#2a2621}
+.fav-badge{position:absolute;top:6px;right:6px;width:9px;height:9px;border-radius:50%;background:var(--hot);display:none}
+.fav-badge.show{display:block}
+.stories{display:flex;gap:clamp(14px,2.4vw,26px);overflow-x:auto;scrollbar-width:none;padding:10px clamp(14px,3vw,32px) 16px;border-bottom:1px solid var(--line)}
+.stories::-webkit-scrollbar{display:none}
+.story{flex:none;display:flex;flex-direction:column;align-items:center;gap:8px;width:clamp(76px,12cqmin,104px)}
+.ring{position:relative;display:block;width:100%;aspect-ratio:1;border-radius:50%;padding:3px;background:conic-gradient(from 210deg,#ffc15e,#ff7a2a,#e8456b,#c13584,#ffc15e)}
+.story.seen .ring{background:#3a352f}
+.av{display:flex;width:100%;height:100%;border-radius:50%;background:#1f1b17;border:3px solid var(--bg);align-items:center;justify-content:center;font-size:clamp(30px,5.2cqmin,44px)}
+.plus{position:absolute;right:0;bottom:2px;width:30%;height:30%;border-radius:50%;background:var(--fg);color:#111;border:3px solid var(--bg);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:clamp(16px,2.4cqmin,22px);line-height:1}
+.story .sl{font-size:14px;color:var(--fg);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.feed{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:22px;padding:20px clamp(14px,3vw,32px)}
+.post{background:var(--card);border-radius:18px;overflow:hidden;border:1px solid var(--line)}
+.ph{display:flex;align-items:center;gap:12px;padding:12px 14px}
+.ph .mini{width:40px;height:40px;border-radius:50%;padding:2px;background:conic-gradient(from 210deg,#ffc15e,#ff7a2a,#e8456b,#ffc15e);flex:none}
+.ph .mini span{display:flex;width:100%;height:100%;border-radius:50%;background:#1f1b17;border:2px solid var(--card);align-items:center;justify-content:center;font-size:20px}
+.ph b{display:block;font-size:16px}
+.ph small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.ph .go{margin-left:auto;border:1px solid #4a433b;border-radius:10px;padding:8px 16px;font-weight:700;font-size:15px;min-height:40px}
+.pimg{position:relative;aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;font-size:clamp(70px,12cqmin,120px);background:radial-gradient(circle at 50% 40%,#3a2a1c,#14100c 70%)}
+.pimg .cap{position:absolute;left:0;right:0;bottom:16px;text-align:center;font-weight:800;font-size:clamp(16px,2.6cqmin,22px);padding:0 18px;text-shadow:0 2px 8px #000}
+.pact{display:flex;align-items:center;gap:6px;padding:8px 8px 0}
+.pact button{width:44px;height:44px;display:flex;align-items:center;justify-content:center}
+.pact svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pact .liked svg{fill:var(--hot);stroke:var(--hot)}
+.ptxt{padding:4px 16px 16px;font-size:15px;color:#d8cfc4;line-height:1.4}
+.ptxt b{color:var(--fg)}
+.empty{padding:40px 20px;text-align:center;color:var(--muted)}
+
+/* Tarina */
+#v-resepti{background:#000}
+.sv{position:absolute;inset:0;padding:14px clamp(14px,3vw,36px) 120px;display:flex;flex-direction:column;background:radial-gradient(circle at 70% 30%,#2b2017,#0b0806 70%)}
+.bars{display:flex;gap:4px}
+.bars span{flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.28);overflow:hidden}
+.bars span.on{background:var(--fg)}
+.svh{display:flex;align-items:center;gap:12px;margin-top:12px;position:relative;z-index:3}
+.svh .mini{width:44px;height:44px;border-radius:50%;background:#1f1b17;display:flex;align-items:center;justify-content:center;font-size:22px;border:2px solid var(--fg)}
+.svh b{font-size:17px}
+.svh small{color:var(--muted);font-size:14px;margin-left:6px}
+.svh .x{margin-left:auto;width:44px;height:44px;font-size:26px}
+.svh .ing{border:1px solid #4a433b;border-radius:10px;padding:8px 14px;font-weight:700;min-height:40px}
+.svb{flex:1;display:flex;flex-direction:column;justify-content:center;max-width:1100px}
+.svstep{font-size:clamp(28px,7cqmin,72px);font-weight:800;line-height:1.12;letter-spacing:-.01em}
+.svnext{font-size:clamp(15px,2.6cqmin,24px);color:var(--muted);margin-top:3cqmin}
+.tap{position:absolute;top:90px;bottom:110px;z-index:2}
+.tap.l{left:0;width:33%}.tap.r{right:0;width:67%}
+.sheet{position:absolute;right:clamp(14px,3vw,36px);top:90px;width:min(360px,80%);background:rgba(23,21,19,.97);border:1px solid #2c2823;border-radius:16px;padding:16px 18px;z-index:4;display:none}
+.sheet.show{display:block}
+.sheet h3{font-size:15px;color:var(--muted);margin-bottom:8px}
+.sheet li{list-style:none;padding:8px 0;border-bottom:1px solid #26221e;font-size:16px}
+
+/* Takka, kello, ajastin, asetukset */
 #v-takka{background:#000}
 #fire{width:100%;height:100%;display:block}
-#v-kello,#v-ajastin{flex-direction:column;align-items:center;justify-content:center}
-.big{font-size:22cqmin;font-weight:200;font-variant-numeric:tabular-nums}
-.sub{font-size:4cqmin;color:var(--muted);margin-top:2cqmin;text-align:center;padding:0 4cqw}
-.done{animation:blink 1s steps(2) infinite;color:var(--accent)}
-@keyframes blink{50%{opacity:.25}}
-.egg{position:relative;width:44cqmin;height:44cqmin}
+.center{position:absolute;inset:0 0 100px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px}
+.big{font-size:clamp(70px,24cqmin,240px);font-weight:200;font-variant-numeric:tabular-nums}
+.sub{font-size:clamp(16px,3.4cqmin,30px);color:var(--muted);margin-top:1.5cqmin;text-align:center}
+.egg{position:relative;width:min(46cqmin,70vw);aspect-ratio:1}
 .egg svg{width:100%;height:100%;transform:rotate(-90deg)}
 .egg .trk{fill:none;stroke:#2a2520;stroke-width:10}
-.egg .prg{fill:none;stroke:#ff8a2a;stroke-width:10;stroke-linecap:round;stroke-dasharray:553;stroke-dashoffset:0;transition:stroke-dashoffset .3s linear}
+.egg .prg{fill:none;stroke:var(--accent);stroke-width:10;stroke-linecap:round;stroke-dasharray:553;transition:stroke-dashoffset .3s linear}
 .egg .prg.idle{stroke:#5a4a3a}
 .eggc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
-#tBig{font-size:11cqmin;font-weight:300;font-variant-numeric:tabular-nums}
-#tLabel{font-size:2.8cqmin;color:var(--muted);margin-top:1cqmin}
-.eggbtns{display:flex;gap:2.5cqw;margin-top:3cqmin}
-.eggbtns button{min-width:max(56px,13cqmin);min-height:max(48px,9cqmin);border-radius:999px;border:1px solid #3a352f;background:#221e19;color:var(--fg);font:600 max(16px,3.6cqmin) system-ui;cursor:pointer;padding:0 3cqmin}
-.eggbtns button.go{background:var(--accent);color:#1b1008;border-color:var(--accent);min-width:max(120px,26cqmin)}
-.eggbtns button.go.stop{background:#5a2320;color:#fff;border-color:#5a2320}
-.egghint{font-size:2.3cqmin;color:#6e665d;margin-top:3cqmin;text-align:center;padding:0 4cqw}
-#pill{position:absolute;top:2cqmin;right:3cqw;background:rgba(20,18,16,.85);border:1px solid #3a352f;border-radius:999px;padding:1.2cqmin 2.4cqmin;font-size:3.6cqmin;font-variant-numeric:tabular-nums;display:none;z-index:5}
-#pill.show{display:block}
-.tag{position:absolute;left:3cqw;bottom:2.4cqmin;font-size:max(11px,1.9cqmin);color:#6e665d;z-index:5}
-#led{position:absolute;left:0;right:0;top:0;height:1.2cqmin;z-index:6;background:linear-gradient(180deg,rgba(255,200,130,.9),rgba(255,150,60,0));box-shadow:0 0 3cqmin 1cqmin rgba(255,170,90,.35);transition:opacity .4s}
-#led.off{opacity:0}
-.topbar{position:absolute;left:0;right:0;top:0;height:19cqmin;display:flex;align-items:center;gap:2cqw;padding:1.6cqmin 2.5cqw 1cqmin;border-bottom:1px solid #1f1c19;background:var(--bg);z-index:4}
-.stories{flex:1;display:flex;gap:2.4cqw;overflow-x:auto;scrollbar-width:none;padding:.5cqmin 0}
-.stories::-webkit-scrollbar{display:none}
-.story{flex:none;display:flex;flex-direction:column;align-items:center;gap:.9cqmin;background:none;border:0;color:var(--fg);cursor:pointer;padding:0}
-.ring{display:block;width:max(52px,11.5cqmin);height:max(52px,11.5cqmin);border-radius:50%;padding:max(2px,.5cqmin);background:conic-gradient(from 200deg,#ffc15e,#ff7a2a,#e8456b,#ffc15e)}
-.story.seen .ring{background:#3a352f}
-.story.cur .ring{background:conic-gradient(from 200deg,#ffc15e,#ff7a2a,#e8456b,#ffc15e);box-shadow:0 0 0 max(2px,.4cqmin) rgba(255,138,42,.25)}
-.av{display:flex;width:100%;height:100%;border-radius:50%;background:#1f1b17;border:max(2px,.5cqmin) solid var(--bg);align-items:center;justify-content:center;font-size:max(22px,5cqmin)}
-.sl{font-size:max(11px,1.9cqmin);color:var(--muted);max-width:max(64px,14cqmin);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.story.cur .sl{color:var(--fg);font-weight:600}
-.tbtns{display:flex;gap:1.2cqw;align-items:center}
-.tabbar .micTab{color:var(--fg)}
-.micDot{display:flex;align-items:center;justify-content:center;width:max(52px,9.5cqmin);height:max(52px,9.5cqmin);border-radius:50%;background:var(--accent);margin-top:-3.5cqmin;box-shadow:0 0 0 max(4px,.8cqmin) var(--bg)}
-.tabbar .micTab .micDot svg{stroke:#1b1008;width:55%;height:55%}
-.micTab.on .micDot{background:#e8456b;animation:pulse 1.2s ease-in-out infinite}
-.micTab.on .micDot svg{stroke:#fff}
-@keyframes pulse{0%,100%{box-shadow:0 0 0 max(4px,.8cqmin) var(--bg),0 0 0 0 rgba(232,69,107,.5)}50%{box-shadow:0 0 0 max(4px,.8cqmin) var(--bg),0 0 0 14px rgba(232,69,107,0)}}
-.fsbtn{width:44px;height:44px;border-radius:50%;background:transparent;color:#7d7368;border:1px solid #2f2a24;font:600 18px system-ui;cursor:pointer}
-.content{position:absolute;left:0;right:0;top:19cqmin;bottom:12cqmin}
-.tabbar{position:absolute;left:0;right:0;bottom:0;height:12cqmin;display:flex;justify-content:space-around;align-items:center;border-top:1px solid #1f1c19;background:var(--bg);z-index:4;padding:0 2cqw}
-.tabbar button{background:none;border:0;color:#7d7368;display:flex;flex-direction:column;align-items:center;gap:.7cqmin;font:600 max(11px,1.9cqmin) system-ui;min-width:56px;min-height:44px;cursor:pointer;padding:.5cqmin 2cqw}
-.tabbar svg{width:max(22px,4.6cqmin);height:max(22px,4.6cqmin);fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.tabbar button.on{color:var(--fg)}
-.tabbar button.on svg{stroke:var(--accent)}
-#v-asetukset{align-items:center;justify-content:center}
-.set{width:min(92%,90cqmin)}
-.set h2{font-size:4cqmin;margin-bottom:2cqmin}
-.srow{display:flex;align-items:center;justify-content:space-between;gap:3cqw;padding:2cqmin 0;border-bottom:1px solid #22201d}
-.srow b{display:block;font-size:max(15px,3cqmin)}
-.srow span{display:block;font-size:max(12px,2.2cqmin);color:var(--muted);margin-top:.4cqmin}
-.sw{flex:none;width:max(48px,9cqmin);height:max(28px,5cqmin);border-radius:999px;border:0;background:#3a352f;position:relative;cursor:pointer}
-.sw::after{content:"";position:absolute;top:10%;left:6%;width:42%;height:80%;border-radius:50%;background:#f4efe8;transition:left .2s}
+#tBig{font-size:clamp(40px,11cqmin,110px);font-weight:300;font-variant-numeric:tabular-nums}
+#tLabel{font-size:clamp(13px,2.6cqmin,22px);color:var(--muted);margin-top:.8cqmin}
+.done{animation:blink 1s steps(2) infinite;color:var(--accent)}
+@keyframes blink{50%{opacity:.25}}
+.eggbtns{display:flex;gap:16px;margin-top:3.5cqmin}
+.eggbtns button{min-width:64px;min-height:52px;border-radius:999px;border:1px solid #3a352f;background:#1d1a17;font-weight:700;font-size:clamp(17px,3.2cqmin,26px);padding:0 22px}
+.eggbtns .go{background:var(--accent);color:#1b1008;border-color:var(--accent);min-width:150px}
+.eggbtns .go.stop{background:#5a2320;color:#fff;border-color:#5a2320}
+.set{position:absolute;inset:0 0 110px;overflow-y:auto;padding:28px clamp(16px,4vw,48px)}
+.set h2{font-size:clamp(22px,3.6cqmin,32px);margin-bottom:12px}
+.srow{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 0;border-bottom:1px solid var(--line);max-width:760px}
+.srow b{display:block;font-size:17px}
+.srow span{display:block;font-size:14px;color:var(--muted);margin-top:3px}
+.sw{flex:none;width:54px;height:32px;border-radius:999px;background:#3a352f;position:relative}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:var(--fg);transition:left .2s}
 .sw.on{background:var(--accent)}
-.sw.on::after{left:52%}
-#toast{position:absolute;left:50%;top:2cqmin;transform:translateX(-50%);max-width:80%;background:rgba(28,25,21,.95);border:1px solid #3a352f;color:var(--fg);border-radius:14px;padding:1.4cqmin 2.4cqmin;font-size:max(13px,2.4cqmin);line-height:1.35;text-align:center;z-index:8;opacity:0;pointer-events:none;transition:opacity .3s}
+.sw.on::after{left:25px}
+#bright{width:170px;accent-color:var(--accent)}
+
+/* Kelluva valikko */
+.nav{position:absolute;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:20;display:flex;gap:4px;padding:8px;border-radius:999px;background:rgba(36,33,30,.88);border:1px solid rgba(255,255,255,.08);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.nav button{width:clamp(58px,9cqmin,84px);height:58px;border-radius:999px;display:flex;align-items:center;justify-content:center;color:#e9e2d8;position:relative}
+.nav button.on{background:rgba(255,255,255,.12)}
+.nav svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.nav .on svg.fillable{fill:currentColor}
+#micBtn.on{background:var(--hot)}
+#micBtn.on::after{content:"";position:absolute;inset:-4px;border-radius:999px;border:2px solid var(--hot);animation:ping 1.2s ease-out infinite}
+@keyframes ping{to{transform:scale(1.25);opacity:0}}
+#pill{position:absolute;top:18px;right:18px;z-index:21;background:rgba(20,18,16,.9);border:1px solid #3a352f;border-radius:999px;padding:8px 14px;font-size:17px;font-variant-numeric:tabular-nums;display:none}
+#pill.show{display:block}
+#toast{position:absolute;left:50%;bottom:100px;transform:translateX(-50%);max-width:min(560px,86%);background:rgba(28,25,21,.96);border:1px solid #3a352f;border-radius:14px;padding:12px 16px;font-size:15px;line-height:1.35;text-align:center;z-index:25;opacity:0;pointer-events:none;transition:opacity .3s}
 #toast.show{opacity:1}
-.dict{position:absolute;left:50%;bottom:2cqmin;transform:translateX(-50%);width:min(92%,90cqmin);display:none;gap:10px;z-index:8;background:rgba(22,19,15,.97);border:1px solid #ff8a2a;border-radius:16px;padding:10px}
+.dict{position:absolute;left:50%;bottom:100px;transform:translateX(-50%);width:min(560px,92%);display:none;gap:10px;z-index:26;background:rgba(22,19,15,.97);border:1px solid var(--accent);border-radius:16px;padding:10px}
 .dict.show{display:flex}
 .dict input{flex:1;font-size:16px;background:#2f2922;color:var(--fg);border:0;border-radius:10px;padding:12px}
-.dict button{width:44px;border:0;border-radius:10px;background:#2f2922;color:var(--fg);font-size:16px;cursor:pointer}
-#bright{width:max(120px,28cqmin);accent-color:var(--accent)}
+.dict button{width:44px;border-radius:10px;background:#2f2922;font-size:16px}
+.dict.show ~ #toast{bottom:170px}
 </style>
-<div class="app hidepanel">
-  <main class="screen" id="screen" aria-label="Keittiön välitilanäyttö">
-    <div id="led"></div>
-    <header class="topbar">
-      <div class="stories" id="stories" aria-label="Reseptit"></div>
-      <div class="tbtns">
-        <button class="fsbtn" id="toggle" aria-label="Näytä ohjain" title="Näytä ohjain">⇤</button>
+
+<div class="screen" id="screen">
+  <div id="led"></div>
+
+  <section class="view" id="v-koti">
+    <div class="top">
+      <button class="ib" id="addBtn" aria-label="Lisää resepti"><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg></button>
+      <button class="ttl" id="ttlBtn" aria-haspopup="true"><span id="ttlTxt">Reseptit</span><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+      <button class="ib" id="favBtn" aria-label="Suosikit" style="position:relative"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.5-9.2C1.2 8.6 3.3 5 6.8 5c2 0 3.4 1.1 5.2 3 1.8-1.9 3.2-3 5.2-3 3.5 0 5.6 3.6 4.3 6.8C19.5 16.4 12 21 12 21z"/></svg><span class="fav-badge" id="favBadge"></span></button>
+      <div class="menu" id="menu"><button data-filter="all" class="on">Kaikki reseptit</button><button data-filter="fav">Suosikit</button></div>
+    </div>
+    <div class="stories" id="stories"></div>
+    <div class="feed" id="feed"></div>
+  </section>
+
+  <section class="view" id="v-resepti">
+    <div class="sv">
+      <div class="bars" id="bars"></div>
+      <div class="svh">
+        <span class="mini" id="svAv"></span>
+        <div><b id="svTitle"></b><small id="svCount"></small></div>
+        <button class="ing" id="ingBtn" style="margin-left:auto">Ainekset</button>
+        <button class="x" id="svClose" aria-label="Sulje" style="margin-left:4px">✕</button>
       </div>
-    </header>
-    <div class="content">
-    <section id="v-resepti" class="view">
-      <div class="main">
-        <div class="r-title" id="rTitle"></div>
-        <div class="r-count" id="rCount"></div>
-        <div class="r-step" id="rStep"></div>
-        <div class="r-next" id="rNext"></div>
-        <div class="dots" id="rDots"></div>
-      </div>
-      <div class="side"><h3>Ainekset</h3><ul id="rIng"></ul></div>
-    </section>
-    <section id="v-takka" class="view"><canvas id="fire"></canvas></section>
-    <section id="v-kello" class="view"><div class="big" id="clock">00.00</div><div class="sub" id="date"></div></section>
-    <section id="v-ajastin" class="view">
+      <div class="svb"><div class="svstep" id="svStep"></div><div class="svnext" id="svNext"></div></div>
+      <button class="tap l" id="tapL" aria-label="Edellinen vaihe"></button>
+      <button class="tap r" id="tapR" aria-label="Seuraava vaihe"></button>
+      <div class="sheet" id="sheet"><h3>Ainekset</h3><ul id="ingList"></ul></div>
+    </div>
+  </section>
+
+  <section class="view" id="v-takka"><canvas id="fire"></canvas></section>
+
+  <section class="view" id="v-kello"><div class="center"><div class="big" id="clock">00.00</div><div class="sub" id="date"></div></div></section>
+
+  <section class="view" id="v-ajastin">
+    <div class="center">
       <div class="egg">
         <svg viewBox="0 0 200 200" aria-hidden="true"><circle class="trk" cx="100" cy="100" r="88"/><circle id="ringP" class="prg" cx="100" cy="100" r="88"/></svg>
         <div class="eggc"><div id="tBig">05.00</div><div id="tLabel"></div></div>
       </div>
-      <div class="eggbtns">
-        <button id="tMinus" aria-label="Vähennä minuutti">−1</button>
-        <button id="tStart" class="go">Käynnistä</button>
-        <button id="tPlus" aria-label="Lisää minuutti">+1</button>
-      </div>
-    </section>
-    <section id="v-asetukset" class="view">
-      <div class="set">
-        <h2>Asetukset</h2>
-        <div class="srow"><div><b>Puheohjaus</b><span id="setMic">Kuuntele komentoja</span></div><button class="sw" id="swMic" role="switch" aria-checked="false" aria-label="Puheohjaus"></button></div>
-        <div class="srow"><div><b>Äänimerkki</b><span>Ajastimen hälytys</span></div><button class="sw on" id="swSound" role="switch" aria-checked="true" aria-label="Äänimerkki"></button></div>
-        <div class="srow"><div><b>LED-valo</b><span>Yläkaapin epäsuora valo</span></div><button class="sw on" id="swLed" role="switch" aria-checked="true" aria-label="LED-valo"></button></div>
-        <div class="srow"><div><b>Kirkkaus</b><span>Näytön kirkkaus</span></div><input type="range" id="bright" min="40" max="100" value="100" aria-label="Kirkkaus"></div>
-        <div class="srow"><div><b>Tietoja</b><span>Älykeittiö · demo 0.3 · reseptit ovat esimerkkejä</span></div></div>
-      </div>
-    </section>
-    <div id="pill"></div>
-    <div id="toast" role="status" aria-live="polite"></div>
-    <div id="dict" class="dict">
-      <input id="say" type="text" enterkeyhint="send" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Paina näppäimistön 🎙 ja sano komento" aria-label="Sanele komento">
-      <button id="dictX" aria-label="Sulje sanelu">✕</button>
+      <div class="eggbtns"><button id="tMinus" aria-label="Vähennä minuutti">−1</button><button id="tStart" class="go">Käynnistä</button><button id="tPlus" aria-label="Lisää minuutti">+1</button></div>
     </div>
-    </div>
-    <nav class="tabbar" aria-label="Valikko"><button data-view="resepti" aria-label="Resepti"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg><span>Resepti</span></button><button data-view="takka" aria-label="Takka"><svg viewBox="0 0 24 24"><path d="M12 22c4 0 7-2.7 7-6.6 0-3.2-2.2-5.6-4-7.4-.3 2-1.3 3.2-2.5 3.6C13 8 11.5 5 9 2c.2 3.3-2 5.6-3.6 7.6A8.8 8.8 0 0 0 5 15.4C5 19.3 8 22 12 22z"/></svg><span>Takka</span></button><button id="micFab" class="micTab" aria-label="Puheohjaus"><span class="micDot"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/></svg></span><span>Puhu</span></button><button data-view="ajastin" aria-label="Ajastin"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6M12 2v3"/></svg><span>Ajastin</span></button><button data-view="kello" aria-label="Kello"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Kello</span></button><button data-view="asetukset" aria-label="Asetukset"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Asetukset</span></button></nav>
-  </main>
+  </section>
 
-<style>
-.phone{width:360px;flex:none;background:var(--panel);overflow-y:auto;padding:18px 16px 28px;border-left:1px solid #2b2620;transition:transform .25s ease}
-.phone h1{font-size:18px}
-.phead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:14px}
-.status{font-size:13px;color:var(--muted);text-align:right;line-height:1.35}
-.grid.g4{grid-template-columns:repeat(2,minmax(0,1fr))}
-.foot{font-size:12px;color:#6e665d;margin-top:6px}
-#say{margin-bottom:12px}
-.phone .hint{font-size:13px;color:var(--muted);margin-bottom:14px}
-.card{background:var(--card);border-radius:16px;padding:14px;margin-bottom:12px}
-.card h2{font-size:13px;color:var(--muted);margin-bottom:10px;font-weight:600}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.grid.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
-.phone button,.phone select,.phone input{font:inherit;color:var(--fg)}
-.phone button{background:#2f2922;border:0;border-radius:12px;padding:14px 6px;font-size:16px;font-weight:600;min-height:48px;cursor:pointer}
-.phone button:active{transform:scale(.97)}
-.phone button:focus-visible,.phone select:focus-visible,.phone input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.phone button.on{background:var(--accent);color:#1b1008}
-.phone select,.phone input{width:100%;background:#2f2922;border:0;border-radius:12px;padding:13px;font-size:16px;margin-bottom:10px}
-.step{font-size:16px;line-height:1.35;margin:4px 0 12px}
-.count{color:var(--accent);font-size:13px}
-.timer{font-size:32px;font-variant-numeric:tabular-nums;text-align:center;margin:4px 0 10px}
-.row{display:flex;gap:10px}.row>*{flex:1}
-#prev,#next{font-size:26px;line-height:1}
-.stop{background:#5a2320!important;width:100%;margin-top:10px}
-.app.hidepanel .phone{display:none}
-@media (max-width:820px),(orientation:portrait){
-  .app{flex-direction:column}
-  .screen{flex:none;height:min(56.25vw,55vh)}
-  .phone{width:100%;flex:1;border-left:0;border-top:1px solid #2b2620}
-  .app.hidepanel .screen{height:100%}
-}
-@media (max-width:600px){
-  #v-resepti .side{display:none}
-  .tag{display:none}
-}
-</style>
-  <aside class="phone" aria-label="Ohjain">
-    <div class="phead"><h1>Ohjain</h1><span class="status" id="micInfo">Napauta 🎤 ja puhu</span></div>
-    <div class="card">
-      <div class="grid g4">
-        <button data-view="resepti">Resepti</button><button data-view="takka">Takka</button>
-        <button data-view="kello">Kello</button><button data-view="ajastin">Ajastin</button>
-      </div>
+  <section class="view" id="v-asetukset">
+    <div class="set">
+      <h2>Asetukset</h2>
+      <div class="srow"><div><b>Äänimerkki</b><span>Ajastimen hälytys</span></div><button class="sw on" id="swSound" role="switch" aria-checked="true" aria-label="Äänimerkki"></button></div>
+      <div class="srow"><div><b>LED-valo</b><span>Yläkaapin epäsuora valo</span></div><button class="sw on" id="swLed" role="switch" aria-checked="true" aria-label="LED-valo"></button></div>
+      <div class="srow"><div><b>Kirkkaus</b><span>Näytön kirkkaus</span></div><input type="range" id="bright" min="40" max="100" value="100" aria-label="Kirkkaus"></div>
+      <div class="srow"><div><b>Puheohjaus</b><span>Napauta mikrofonia ja sano esim. "seuraava", "takka", "ajastin", "lisää", "käynnistä", "kello" tai "koti"</span></div></div>
+      <div class="srow"><div><b>Tietoja</b><span>Älykeittiö · demo 0.4 · reseptit ovat esimerkkejä</span></div></div>
     </div>
-    <div class="card">
-      <select id="recipe" aria-label="Valitse resepti"></select>
-      <div class="count" id="count"></div>
-      <div class="step" id="step"></div>
-      <div class="row"><button id="prev" aria-label="Edellinen vaihe">‹</button><button id="next" aria-label="Seuraava vaihe">›</button></div>
-    </div>
-    <div class="card">
-      <div class="timer" id="timer">--.--</div>
-      <div class="row"><button id="pMinus" aria-label="Vähennä minuutti">−1</button><button id="pStart">Käynnistä</button><button id="pPlus" aria-label="Lisää minuutti">+1</button></div>
-    </div>
-    <p class="foot">Reseptit ovat esimerkkejä.</p>
-  </aside>
+  </section>
+
+  <div id="pill"></div>
+  <div id="dict" class="dict">
+    <input id="say" type="text" enterkeyhint="send" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Paina näppäimistön 🎙 ja sano komento" aria-label="Sanele komento">
+    <button id="dictX" aria-label="Sulje sanelu">✕</button>
+  </div>
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <nav class="nav" aria-label="Valikko">
+    <button data-view="koti" aria-label="Koti"><svg class="fillable" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></button>
+    <button data-view="takka" aria-label="Takka"><svg class="fillable" viewBox="0 0 24 24"><path d="M12 22c4 0 7-2.7 7-6.6 0-3.2-2.2-5.6-4-7.4-.3 2-1.3 3.2-2.5 3.6C13 8 11.5 5 9 2c.2 3.3-2 5.6-3.6 7.6A8.8 8.8 0 0 0 5 15.4C5 19.3 8 22 12 22z"/></svg></button>
+    <button id="micBtn" aria-label="Puhu"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/></svg></button>
+    <button data-view="ajastin" aria-label="Ajastin"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6M12 2v3"/></svg></button>
+    <button data-view="asetukset" aria-label="Asetukset"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></button>
+  </nav>
 </div>
 
 <script>
 {
 const recipes = [
-  { e:"🍄", title:"Kermasienirisotto", ingredients:["300 g risottoriisiä","250 g herkkusieniä","1 sipuli","2 valkosipulinkynttä","1 l kasvislientä","1 dl kermaa","50 g parmesaania","2 rkl voita"],
+  { e:"🍄", title:"Kermasienirisotto", keys:["risotto","sieni"], ingredients:["300 g risottoriisiä","250 g herkkusieniä","1 sipuli","2 valkosipulinkynttä","1 l kasvislientä","1 dl kermaa","50 g parmesaania","2 rkl voita"],
     steps:["Kuumenna voi kattilassa keskilämmöllä.","Lisää viipaloidut sienet ja paista, kunnes neste on haihtunut.","Lisää hienonnettu sipuli ja valkosipuli. Kuullota 2 minuuttia.","Lisää risottoriisi ja sekoita, kunnes jyvät kiiltävät.","Lisää kuumaa lientä kauhallinen kerrallaan. Sekoita, kunnes neste imeytyy.","Jatka liemen lisäämistä noin 18 minuuttia, kunnes riisi on kypsää.","Sekoita joukkoon kerma ja raastettu parmesaani.","Mausta suolalla ja pippurilla. Anna levätä 2 minuuttia ja tarjoile."] },
-  { e:"🍲", title:"Kanakeitto", ingredients:["500 g kananpojan fileetä","4 perunaa","2 porkkanaa","1 sipuli","1,5 l vettä","2 kanaliemikuutiota","tilliä"],
+  { e:"🍲", title:"Kanakeitto", keys:["kana"], ingredients:["500 g kananpojan fileetä","4 perunaa","2 porkkanaa","1 sipuli","1,5 l vettä","2 kanaliemikuutiota","tilliä"],
     steps:["Kuumenna vesi kiehuvaksi ja lisää liemikuutiot.","Lisää kuutioidut perunat, porkkanat ja sipuli.","Keitä 10 minuuttia.","Lisää kuutioitu kana ja keitä vielä 10 minuuttia.","Mausta ja lisää tilli juuri ennen tarjoilua."] },
-  { e:"🐟", title:"Lohikeitto", ingredients:["400 g lohifileetä","6 perunaa","1 purjo","1 l vettä","1 kalaliemikuutio","2 dl ruokakermaa","tilliä"],
+  { e:"🐟", title:"Lohikeitto", keys:["lohi"], ingredients:["400 g lohifileetä","6 perunaa","1 purjo","1 l vettä","1 kalaliemikuutio","2 dl ruokakermaa","tilliä"],
     steps:["Kuumenna vesi ja lisää kalaliemikuutio.","Lisää kuutioidut perunat ja purjo. Keitä 10 minuuttia.","Lisää paloiteltu lohi ja keitä hiljaa 5 minuuttia.","Lisää kerma ja kuumenna, mutta älä keitä.","Mausta ja ripottele päälle tilliä."] },
-  { e:"🍝", title:"Jauhelihakastike", ingredients:["400 g naudan jauhelihaa","1 sipuli","1 porkkana","400 g tomaattimurskaa","1 dl vettä","pastaa"],
+  { e:"🍝", title:"Jauhelihakastike", keys:["jauheliha","kastike","pasta"], ingredients:["400 g naudan jauhelihaa","1 sipuli","1 porkkana","400 g tomaattimurskaa","1 dl vettä","pastaa"],
     steps:["Ruskista jauheliha pannulla.","Lisää hienonnettu sipuli ja raastettu porkkana. Paista 3 minuuttia.","Lisää tomaattimurska ja vesi.","Hauduta miedolla lämmöllä 15 minuuttia.","Keitä pasta pakkauksen ohjeen mukaan ja tarjoile."] },
-  { e:"🥞", title:"Pannukakku", ingredients:["4 dl maitoa","2 munaa","2 dl vehnäjauhoja","1 rkl sokeria","½ tl suolaa","50 g voita"],
+  { e:"🥞", title:"Pannukakku", keys:["pannukak","pannari"], ingredients:["4 dl maitoa","2 munaa","2 dl vehnäjauhoja","1 rkl sokeria","½ tl suolaa","50 g voita"],
     steps:["Kuumenna uuni 225 asteeseen.","Vatkaa maito, munat, sokeri ja suola.","Lisää jauhot vähitellen vatkaten.","Sulata voi uunipellillä ja kaada taikina päälle.","Paista uunin keskitasolla noin 25 minuuttia."] }
 ];
-const VIEWS = ["resepti","takka","kello","ajastin","asetukset"];
-const st = { view:"resepti", recipe:0, step:0, timerEnd:null, timerLabel:null, setMin:5, timerTotal:0, sound:true, led:true };
-const seen = new Set([0]);
+const VIEWS = ["koti","resepti","takka","kello","ajastin","asetukset"];
+const st = { view:"koti", recipe:0, step:0, timerEnd:null, timerLabel:null, setMin:5, timerTotal:0, sound:true, filter:"all" };
+const seen = new Set(), fav = new Set();
 const $ = id => document.getElementById(id);
 let alarmed = false, audioCtx = null;
+const esc = t => String(t).replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
 
 function send(action, value) {
   const r = recipes[st.recipe];
   if (action === "view" && VIEWS.includes(value)) st.view = value;
-  else if (action === "next") { if (st.step < r.steps.length - 1) st.step++; st.view = "resepti"; }
-  else if (action === "prev") { if (st.step > 0) st.step--; st.view = "resepti"; }
-  else if (action === "recipe") { st.recipe = value; st.step = 0; st.view = "resepti"; seen.add(value); }
+  else if (action === "open") { st.recipe = value; st.step = 0; st.view = "resepti"; seen.add(value); $("sheet").classList.remove("show"); }
+  else if (action === "next") { if (st.view !== "resepti") st.view = "resepti"; else if (st.step < r.steps.length - 1) st.step++; seen.add(st.recipe); }
+  else if (action === "prev") { if (st.view !== "resepti") st.view = "resepti"; else if (st.step > 0) st.step--; }
   else if (action === "timer" && value > 0 && value <= 600) { st.setMin = value; startTimer(value); }
   else if (action === "timerStart") { startTimer(st.setMin); st.view = "ajastin"; }
   else if (action === "timerSet" && value > 0 && value <= 600) { st.setMin = value; st.view = "ajastin"; }
   else if (action === "timerAdj") {
     if (st.timerEnd && st.timerEnd > Date.now()) { st.timerEnd = Math.max(Date.now() + 1000, st.timerEnd + value * 60000); st.timerTotal = Math.max(st.timerEnd - Date.now(), st.timerTotal + value * 60000); }
-    else { st.setMin = Math.min(180, Math.max(1, Math.round(st.setMin + value))); }
+    else st.setMin = Math.min(180, Math.max(1, Math.round(st.setMin + value)));
     st.view = "ajastin";
   }
   else if (action === "timerStop") { st.timerEnd = null; st.timerLabel = null; }
   render(); tick();
 }
-
 function startTimer(min) { st.timerTotal = Math.round(min * 60000); st.timerEnd = Date.now() + st.timerTotal; st.timerLabel = min + " min"; alarmed = false; unlockAudio(); }
 
+const HEART = '<svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.5-9.2C1.2 8.6 3.3 5 6.8 5c2 0 3.4 1.1 5.2 3 1.8-1.9 3.2-3 5.2-3 3.5 0 5.6 3.6 4.3 6.8C19.5 16.4 12 21 12 21z"/></svg>';
+const TIMER = '<svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6M12 2v3"/></svg>';
+const PLAY = '<svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg>';
+
 function render() {
-  const r = recipes[st.recipe];
   document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === "v-" + st.view));
-  $("rTitle").textContent = r.title;
-  $("rCount").textContent = `Vaihe ${st.step + 1} / ${r.steps.length}`;
-  $("rStep").textContent = r.steps[st.step];
-  $("rNext").textContent = st.step < r.steps.length - 1 ? "Seuraavaksi: " + r.steps[st.step + 1] : "Viimeinen vaihe – hyvää ruokahalua!";
-  $("rIng").innerHTML = "";
-  r.ingredients.forEach(i => { const li = document.createElement("li"); li.textContent = i; $("rIng").appendChild(li); });
-  $("rDots").innerHTML = r.steps.map((_, i) => `<span class="${i <= st.step ? "on" : ""}"></span>`).join("");
-  document.querySelectorAll("[data-view]").forEach(b => b.classList.toggle("on", b.dataset.view === st.view));
-  $("recipe").value = String(st.recipe);
-  $("stories").innerHTML = recipes.map((x, i) => `<button class="story${i === st.recipe ? " cur" : seen.has(i) ? " seen" : ""}" data-r="${i}" aria-label="${x.title}"><span class="ring"><span class="av">${x.e}</span></span><span class="sl">${x.title}</span></button>`).join("");
-  document.querySelectorAll(".story").forEach(b => b.onclick = () => send("recipe", Number(b.dataset.r)));
-  $("count").textContent = `Vaihe ${st.step + 1} / ${r.steps.length}`;
-  $("step").textContent = r.steps[st.step];
+  document.querySelectorAll(".nav [data-view]").forEach(b => b.classList.toggle("on", b.dataset.view === st.view || (st.view === "resepti" && b.dataset.view === "koti")));
+  // tarinarivi
+  $("stories").innerHTML = '<button class="story" id="addStory" aria-label="Lisää resepti"><span class="ring" style="background:none;padding:0"><span class="av" style="border-color:#2c2823">👩‍🍳</span><span class="plus">+</span></span><span class="sl">Lisää</span></button>' +
+    recipes.map((x, i) => `<button class="story${seen.has(i) ? " seen" : ""}" data-r="${i}"><span class="ring"><span class="av">${x.e}</span></span><span class="sl">${esc(x.title)}</span></button>`).join("");
+  // syöte
+  const list = recipes.map((x, i) => i).filter(i => st.filter === "all" || fav.has(i));
+  $("feed").innerHTML = list.length ? list.map(i => { const x = recipes[i]; return `<article class="post">
+    <div class="ph"><span class="mini"><span>${x.e}</span></span><div><b>${esc(x.title)}</b><small>${x.steps.length} vaihetta · ${x.ingredients.length} ainesta</small></div><button class="go" data-open="${i}">Aloita</button></div>
+    <button class="pimg" data-open="${i}" aria-label="Avaa ${esc(x.title)}" style="width:100%">${x.e}<span class="cap">${esc(x.steps[0])}</span></button>
+    <div class="pact"><button class="${fav.has(i) ? "liked" : ""}" data-fav="${i}" aria-label="Suosikki">${HEART}</button><button data-open="${i}" aria-label="Aloita">${PLAY}</button><button data-tview="1" aria-label="Ajastin">${TIMER}</button></div>
+    <p class="ptxt"><b>${esc(x.title)}</b> ${esc(x.ingredients.slice(0, 4).join(", "))}${x.ingredients.length > 4 ? "…" : ""}</p></article>`; }).join("")
+    : '<p class="empty">Ei vielä suosikkeja. Napauta reseptin ♡.</p>';
+  $("ttlTxt").textContent = st.filter === "fav" ? "Suosikit" : "Reseptit";
+  $("favBadge").classList.toggle("show", fav.size > 0);
+  document.querySelectorAll("[data-filter]").forEach(b => b.classList.toggle("on", b.dataset.filter === st.filter));
+  // tarina
+  const r = recipes[st.recipe];
+  $("bars").innerHTML = r.steps.map((_, i) => `<span class="${i <= st.step ? "on" : ""}"></span>`).join("");
+  $("svAv").textContent = r.e; $("svTitle").textContent = r.title; $("svCount").textContent = `Vaihe ${st.step + 1}/${r.steps.length}`;
+  $("svStep").textContent = r.steps[st.step];
+  $("svNext").textContent = st.step < r.steps.length - 1 ? "Seuraavaksi: " + r.steps[st.step + 1] : "Valmista – hyvää ruokahalua!";
+  $("ingList").innerHTML = r.ingredients.map(i => `<li>${esc(i)}</li>`).join("");
 }
+
+// tapahtumat (delegoitu, koska syöte piirretään uudelleen)
+document.addEventListener("click", e => {
+  const t = e.target.closest("button");
+  if (!t) { $("menu").classList.remove("show"); return; }
+  if (t.dataset.r) return send("open", Number(t.dataset.r));
+  if (t.dataset.open) return send("open", Number(t.dataset.open));
+  if (t.dataset.fav) { const i = Number(t.dataset.fav); fav.has(i) ? fav.delete(i) : fav.add(i); return render(); }
+  if (t.dataset.tview) return send("view", "ajastin");
+  if (t.dataset.filter) { st.filter = t.dataset.filter; $("menu").classList.remove("show"); return render(); }
+  if (t.dataset.view) return send("view", t.dataset.view);
+  if (t.id === "addStory" || t.id === "addBtn") return info("Tulossa: lisää resepti linkistä tai kuvasta – tekoäly muuttaa sen vaiheiksi ja ajastimiksi.");
+  if (t.id !== "ttlBtn") $("menu").classList.remove("show");
+});
+$("ttlBtn").onclick = () => $("menu").classList.toggle("show");
+$("favBtn").onclick = () => { st.filter = st.filter === "fav" ? "all" : "fav"; render(); };
+$("tapL").onclick = () => send("prev");
+$("tapR").onclick = () => send("next");
+$("svClose").onclick = () => send("view", "koti");
+$("ingBtn").onclick = () => $("sheet").classList.toggle("show");
+$("tMinus").onclick = () => send("timerAdj", -1);
+$("tPlus").onclick = () => send("timerAdj", 1);
+$("tStart").onclick = () => send(st.timerEnd ? "timerStop" : "timerStart");
+function setSw(el, on) { el.classList.toggle("on", on); el.setAttribute("aria-checked", on ? "true" : "false"); }
+$("swSound").onclick = () => { st.sound = !st.sound; setSw($("swSound"), st.sound); };
+$("swLed").onclick = () => { const on = !$("swLed").classList.contains("on"); setSw($("swLed"), on); $("led").classList.toggle("off", !on); };
+$("bright").oninput = e => { $("screen").style.filter = "brightness(" + (e.target.value / 100) + ")"; };
+document.addEventListener("keydown", e => {
+  if (e.target.tagName === "INPUT") return;
+  const k = e.key;
+  if (k === "ArrowRight") send("next"); else if (k === "ArrowLeft") send("prev");
+  else if (k === "Escape") send("view", "koti");
+  else if (k >= "1" && k <= "5") send("view", ["koti","takka","kello","ajastin","asetukset"][Number(k) - 1]);
+  else if (k === "+") send("timerAdj", 1); else if (k === "-") send("timerAdj", -1);
+});
 
 const fmt = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return String(Math.floor(s / 60)).padStart(2, "0") + "." + String(s % 60).padStart(2, "0"); };
-
-function unlockAudio() {
-  try { audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); if (audioCtx.state === "suspended") audioCtx.resume(); } catch (e) {}
-}
+function unlockAudio() { try { audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); if (audioCtx.state === "suspended") audioCtx.resume(); } catch (e) {} }
 function beep() {
   try {
     if (!audioCtx || !st.sound) return;
@@ -288,159 +330,100 @@ function beep() {
     }
   } catch (e) {}
 }
-
 function tick() {
   const now = new Date();
   $("clock").textContent = String(now.getHours()).padStart(2, "0") + "." + String(now.getMinutes()).padStart(2, "0");
   $("date").textContent = now.toLocaleDateString("fi-FI", { weekday:"long", day:"numeric", month:"long" });
   if (st.timerEnd) {
-    const left = st.timerEnd - Date.now();
-    const txt = left > 0 ? fmt(left) : "Valmis!";
+    const left = st.timerEnd - Date.now(), txt = left > 0 ? fmt(left) : "Valmis!";
     $("tBig").textContent = txt; $("tBig").classList.toggle("done", left <= 0);
     $("tLabel").textContent = left > 0 ? "Käynnissä · " + (st.timerLabel || "") : "Aika on kulunut";
-    $("ringP").classList.remove("idle");
-    $("ringP").style.strokeDashoffset = String(553 * (1 - Math.max(0, left) / (st.timerTotal || 1)));
-    $("tStart").textContent = left > 0 ? "Pysäytä" : "Kuittaa"; $("tStart").classList.add("stop"); $("pStart").textContent = $("tStart").textContent;
+    $("ringP").classList.remove("idle"); $("ringP").style.strokeDashoffset = String(553 * (1 - Math.max(0, left) / (st.timerTotal || 1)));
+    $("tStart").textContent = left > 0 ? "Pysäytä" : "Kuittaa"; $("tStart").classList.add("stop");
     $("pill").textContent = "⏱ " + txt; $("pill").classList.toggle("show", st.view !== "ajastin");
-    $("timer").textContent = txt;
     if (left <= 0 && !alarmed) { alarmed = true; beep(); }
   } else {
     $("tBig").textContent = fmt(st.setMin * 60000); $("tBig").classList.remove("done");
     $("tLabel").textContent = "Säädä aika ja käynnistä";
     $("ringP").classList.add("idle"); $("ringP").style.strokeDashoffset = "0";
-    $("tStart").textContent = "Käynnistä"; $("tStart").classList.remove("stop"); $("pStart").textContent = "Käynnistä";
-    $("pill").classList.remove("show"); $("timer").textContent = fmt(st.setMin * 60000);
+    $("tStart").textContent = "Käynnistä"; $("tStart").classList.remove("stop");
+    $("pill").classList.remove("show");
   }
 }
-
-$("recipe").innerHTML = recipes.map((r, i) => `<option value="${i}">${r.title}</option>`).join("");
-document.querySelectorAll("[data-view]").forEach(b => b.onclick = () => send("view", b.dataset.view));
-$("prev").onclick = () => send("prev");
-$("next").onclick = () => send("next");
-$("pMinus").onclick = () => send("timerAdj", -1);
-$("pPlus").onclick = () => send("timerAdj", 1);
-$("pStart").onclick = () => send(st.timerEnd ? "timerStop" : "timerStart");
-$("recipe").onchange = e => send("recipe", Number(e.target.value));
-$("tMinus").onclick = () => send("timerAdj", -1);
-$("tPlus").onclick = () => send("timerAdj", 1);
-$("tStart").onclick = () => send(st.timerEnd ? "timerStop" : "timerStart");
-$("toggle").onclick = () => { const h = document.querySelector(".app").classList.toggle("hidepanel"); $("toggle").textContent = h ? "⇤" : "⇥"; $("toggle").title = h ? "Näytä ohjain" : "Piilota ohjain"; };
-function setSw(el, on) { el.classList.toggle("on", on); el.setAttribute("aria-checked", on ? "true" : "false"); }
-$("swSound").onclick = () => { st.sound = !st.sound; setSw($("swSound"), st.sound); };
-$("swLed").onclick = () => { st.led = !st.led; setSw($("swLed"), st.led); $("led").classList.toggle("off", !st.led); };
-$("bright").oninput = e => { $("screen").style.filter = "brightness(" + (e.target.value / 100) + ")"; };
-document.addEventListener("keydown", e => {
-  if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
-  const k = e.key;
-  if (k === "ArrowRight") send("next"); else if (k === "ArrowLeft") send("prev");
-  else if (k >= "1" && k <= "5") send("view", VIEWS[Number(k) - 1]);
-  else if (k.toLowerCase() === "t") send("view", "ajastin"); else if (k === "Escape") send("timerStop");
-  else if (k === "+") send("timerAdj", 1); else if (k === "-") send("timerAdj", -1);
-  else if (k === "Enter" && st.view === "ajastin") send(st.timerEnd ? "timerStop" : "timerStart");
-});
 render(); tick(); setInterval(tick, 250);
 
-// Puheohjaus: selaimen puheentunnistus, suomeksi
-const NUM = { yksi:1, yhden:1, kaksi:2, kahden:2, kolme:3, kolmen:3, neljä:4, neljän:4, viisi:5, viiden:5, kuusi:6, kuuden:6, seitsemän:7, kahdeksan:8, yhdeksän:9, kymmenen:10, viisitoista:15, kaksikymmentä:20, puoli:0.5 };
+// Puheohjaus
+let toastT = null;
+const info = (t, keep) => { const el = $("toast"); el.textContent = t; el.classList.add("show"); clearTimeout(toastT); if (!keep) toastT = setTimeout(() => el.classList.remove("show"), 4500); };
+const NUM = { yksi:1, yhden:1, kaksi:2, kahden:2, kolme:3, kolmen:3, neljä:4, neljän:4, viisi:5, viiden:5, kuusi:6, kuuden:6, seitsemän:7, kahdeksan:8, yhdeksän:9, kymmenen:10, viisitoista:15, kaksikymmentä:20, kolmekymmentä:30, puoli:0.5 };
 const NUMKEYS = Object.keys(NUM).sort((a, b) => b.length - a.length);
-function spokenNumber(t) {
-  const m = t.match(/(\d+[.,]?\d*)/);
-  if (m) return Number(m[1].replace(",", "."));
-  for (const w of NUMKEYS) if (t.includes(w)) return NUM[w];
-  return null;
-}
+function spokenNumber(t) { const m = t.match(/(\d+[.,]?\d*)/); if (m) return Number(m[1].replace(",", ".")); for (const w of NUMKEYS) if (t.includes(w)) return NUM[w]; return null; }
 function handleSpeech(text) {
-  const t = text.toLowerCase();
-  info("Kuulin: \u201d" + text + "\u201d");
-  const n = spokenNumber(t);
+  const t = text.toLowerCase(), n = spokenNumber(t);
+  info("Kuulin: ”" + text + "”");
   if (/pysäytä|lopeta|stop|kuittaa/.test(t)) return send("timerStop");
-  if (/käynnistä|aloita|start|käyntiin|aloitetaan/.test(t)) return send("timerStart");
+  if (/käynnistä|aloita ajastin|start|käyntiin/.test(t)) return send("timerStart");
   if (/lisää|plus|enemmän/.test(t)) return send("timerAdj", n || 1);
   if (/vähennä|miinus|vähemmän/.test(t)) return send("timerAdj", -(n || 1));
   if (/ajastin|munakello/.test(t)) return n ? send("timer", n) : send("view", "ajastin");
   if (/minuut|minsa/.test(t) && n) return st.view === "ajastin" && !st.timerEnd ? send("timerSet", n) : send("timer", n);
   if (/seuraava|eteenpäin|next/.test(t)) return send("next");
   if (/edellinen|takaisin|taaksepäin/.test(t)) return send("prev");
+  if (/koti|etusivu|alkuun/.test(t)) return send("view", "koti");
   if (/takka|tuli|tunnelma/.test(t)) return send("view", "takka");
-  if (/kello|aika/.test(t)) return send("view", "kello");
-  if (/resepti|ohje/.test(t)) return send("view", "resepti");
+  if (/kello|paljonko kello/.test(t)) return send("view", "kello");
   if (/asetu/.test(t)) return send("view", "asetukset");
-  if (/lohi/.test(t)) return send("recipe", 2);
-  if (/jauheliha|kastike|pasta/.test(t)) return send("recipe", 3);
-  if (/pannukak|pannari/.test(t)) return send("recipe", 4);
-  if (/kana/.test(t)) return send("recipe", 1);
-  if (/risotto|sieni/.test(t)) return send("recipe", 0);
+  if (/ainek/.test(t)) { send("view", "resepti"); return $("sheet").classList.add("show"); }
+  for (let i = 0; i < recipes.length; i++) if (recipes[i].keys.some(k => t.includes(k))) return send("open", i);
+  if (/resepti|ohje/.test(t)) return send("view", "resepti");
+  info("En tunnistanut komentoa ”" + text + "”. Kokeile esim. ”seuraava” tai ”ajastin”.");
 }
-// Sanelukenttä: toimii iPadin ja iPhonen näppäimistön sanelulla missä tahansa
 let sayTimer = null, lastSaid = "";
-function runSaid() {
-  const v = $("say").value.trim();
-  if (!v || v === lastSaid) return;
-  lastSaid = v; handleSpeech(v);
-  setTimeout(() => { if ($("say").value.trim() === v) $("say").value = ""; lastSaid = ""; }, 400);
-}
+function runSaid() { const v = $("say").value.trim(); if (!v || v === lastSaid) return; lastSaid = v; handleSpeech(v); setTimeout(() => { if ($("say").value.trim() === v) $("say").value = ""; lastSaid = ""; }, 400); }
 $("say").addEventListener("input", () => { clearTimeout(sayTimer); sayTimer = setTimeout(runSaid, 1300); });
 $("say").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); clearTimeout(sayTimer); runSaid(); } });
+$("dictX").onclick = () => { $("dict").classList.remove("show"); $("say").blur(); };
+function openDictation(msg) { $("dict").classList.add("show"); $("say").focus(); info(msg || "Paina näppäimistön 🎙 ja sano komento, esim. ”seuraava”."); }
 
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-let rec = null, listening = false, heard = false, started = false;
-let toastT = null;
-const info = (t, keep) => { $("micInfo").textContent = t; const el = $("toast"); el.textContent = t; el.classList.add("show"); clearTimeout(toastT); if (!keep) toastT = setTimeout(() => el.classList.remove("show"), 4500); };
 const IOS_OTHER = /CriOS|FxiOS|EdgiOS|OPiOS/.test(navigator.userAgent);
-function openDictation(msg) { $("dict").classList.add("show"); $("say").focus(); info(msg || "Paina näppäimistön 🎙 ja sano komento, esim. ”seuraava”."); }
-$("dictX").onclick = () => { $("dict").classList.remove("show"); $("say").blur(); };
 const ERR = {
-  "not-allowed": "Mikrofonin käyttö estettiin. Salli mikrofoni selaimen asetuksista tai avaa demo omasta HTTPS-osoitteesta.",
-  "service-not-allowed": "Puheentunnistus ei ole käytössä. iPhonessa ja iPadissa kytke päälle Asetukset → Siri (ja Sanelu) ja yritä uudelleen.",
+  "not-allowed": "Mikrofonin käyttö estettiin. Salli mikrofoni selaimen asetuksista.",
+  "service-not-allowed": "Puheentunnistus ei ole käytössä. Kytke päälle Asetukset → Siri.",
   "audio-capture": "Mikrofonia ei löytynyt.",
   "network": "Puheentunnistus vaatii nettiyhteyden.",
-  "no-speech": "En kuullut puhetta – yritä uudelleen lähempänä.",
   "language-not-supported": "Suomen kielen puheentunnistus ei ole käytettävissä tällä laitteella."
 };
-function stopMic(msg) {
-  setSw($("swMic"), false);
-  listening = false; try { rec && rec.abort(); } catch (e) {}
-  $("micFab").classList.remove("on");
-  if (msg) info(msg);
-}
-let pending = "", handled = false;
-function startOnce() {
-  pending = ""; handled = false;
+let rec = null, listening = false, started = false, pending = "", handled = false;
+function micUi(on) { listening = on; $("micBtn").classList.toggle("on", on); }
+function startRec() {
+  pending = ""; handled = false; started = false;
   rec = new SR(); rec.lang = "fi-FI"; rec.continuous = false; rec.interimResults = true; rec.maxAlternatives = 1;
-  rec.onstart = () => { started = true; info("Kuuntelen – sano komento, esim. \u201dseuraava\u201d", true); };
+  rec.onstart = () => { started = true; info("Kuuntelen – sano komento", true); };
   rec.onresult = e => {
     let txt = "", fin = false;
     for (let i = 0; i < e.results.length; i++) { txt += e.results[i][0].transcript; if (e.results[i].isFinal) fin = true; }
-    pending = txt.trim();
-    if (pending) info("\u2026 " + pending, true);
-    if (fin && pending && !handled) { handled = true; heard = true; handleSpeech(pending); try { rec.stop(); } catch (x) {} }
+    pending = txt.trim(); if (pending) info("… " + pending, true);
+    if (fin && pending && !handled) { handled = true; handleSpeech(pending); try { rec.stop(); } catch (x) {} }
   };
   rec.onerror = e => {
     if (e.error === "aborted") return;
-    if (e.error === "no-speech") { stopMic("En kuullut komentoa – napauta Puhu ja yritä uudelleen."); return; }
-    stopMic(); $("dict").classList.add("show");
-    info((ERR[e.error] || "Virhe puheentunnistuksessa: " + e.error) + " Voit käyttää alla olevaa sanelukenttää.");
+    micUi(false);
+    if (e.error === "no-speech") return info("En kuullut komentoa – napauta mikrofonia ja yritä uudelleen.");
+    $("dict").classList.add("show");
+    info((ERR[e.error] || "Virhe puheentunnistuksessa: " + e.error) + " Voit käyttää sanelukenttää.");
   };
-  rec.onend = () => {
-    if (pending && !handled) { handled = true; heard = true; handleSpeech(pending); }
-    if (listening) { listening = false; setSw($("swMic"), false); $("micFab").classList.remove("on"); if (!pending) info("Napauta Puhu ja sano komento."); }
-  };
+  rec.onend = () => { if (pending && !handled) { handled = true; handleSpeech(pending); } if (listening) { micUi(false); if (!pending) info("Napauta mikrofonia ja sano komento."); } };
   rec.start();
 }
-function toggleMic() {
-  if (!SR || IOS_OTHER) return openDictation(IOS_OTHER ? "Tämä selain ei tue suoraa puheohjausta. Paina näppäimistön 🎙 ja sano komento – Safarissa 🎤 toimii yhdellä napautuksella." : null);
+$("micBtn").onclick = () => {
+  if (!SR || IOS_OTHER) return openDictation(IOS_OTHER ? "Tämä selain ei tue suoraa puheohjausta. Paina näppäimistön 🎙 ja sano komento – Safarissa mikrofoni toimii yhdellä napautuksella." : null);
   if (listening) { try { rec.stop(); } catch (e) {} return; }
   try {
-    listening = true; started = false; unlockAudio(); startOnce(); setSw($("swMic"), true);
-    $("micFab").classList.add("on");
-    info("Käynnistetään mikrofonia…", true);
-    setTimeout(() => {
-      if (listening && !started) { stopMic(); $("dict").classList.add("show"); info("Mikrofoni ei käynnistynyt. Napauta alla olevaa kenttää ja käytä näppäimistön 🎙-sanelua."); }
-    }, 4000);
-  } catch (e) { stopMic(); openDictation("Puheohjausta ei voitu käynnistää – käytä sanelua."); }
-}
-$("micFab").onclick = toggleMic;
-$("swMic").onclick = toggleMic;
+    micUi(true); unlockAudio(); startRec(); info("Käynnistetään mikrofonia…", true);
+    setTimeout(() => { if (listening && !started) { try { rec.abort(); } catch (e) {} micUi(false); $("dict").classList.add("show"); info("Mikrofoni ei käynnistynyt. Käytä sanelukenttää: napauta sitä ja paina näppäimistön 🎙."); } }, 4000);
+  } catch (e) { micUi(false); openDictation("Puheohjausta ei voitu käynnistää – käytä sanelua."); }
+};
 
 // Takka-animaatio
 const canvas = $("fire"), ctx = canvas.getContext("2d");
