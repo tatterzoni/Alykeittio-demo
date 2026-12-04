@@ -106,9 +106,8 @@ html,body{height:100%;background:#050505;color:var(--fg);font-family:system-ui,-
     <h1>Puhelimen ohjain</h1>
     <p class="hint">Näin ohjain toimii puhelimessa. Myös näppäimistö toimii: nuolet, 1–4, T ja Esc.</p>
     <div class="card"><h2>Puheohjaus (AI)</h2>
-      <input id="say" type="text" enterkeyhint="send" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Napauta ja sanele komento 🎙️" aria-label="Sanele tai kirjoita komento" style="margin-bottom:10px">
-      <button id="mic" style="width:100%">🎤 Jatkuva puheohjaus</button>
-      <p class="hint" id="micInfo" style="margin:10px 0 0">iPadilla: napauta kenttää ja paina näppäimistön mikrofonia. Sano esimerkiksi "seuraava", "takka", "ajastin viisi minuuttia" tai "pysäytä".</p>
+      <input id="say" type="text" enterkeyhint="send" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Sanele tai kirjoita komento" aria-label="Sanele tai kirjoita komento" style="margin-bottom:10px;display:none">
+      <p class="hint" id="micInfo" style="margin:10px 0 0">Napauta näytön 🎤-kuvaketta ja sano esimerkiksi "seuraava", "takka", "ajastin viisi minuuttia" tai "pysäytä". Napauta kuvaketta uudelleen lopettaaksesi.</p>
     </div>
     <div class="card"><h2>Näkymä</h2>
       <div class="grid">
@@ -276,7 +275,7 @@ const ERR = {
 };
 function stopMic(msg) {
   listening = false; try { rec && rec.abort(); } catch (e) {}
-  $("mic").textContent = "🎤 Jatkuva puheohjaus"; $("mic").classList.remove("on"); $("micFab").classList.remove("on");
+  $("micFab").classList.remove("on");
   if (msg) info(msg);
 }
 function startOnce() {
@@ -294,7 +293,7 @@ function toggleMic() {
   if (!SR) {
     // Ei selaimen puheentunnistusta (esim. Chrome iPadilla): avataan sanelukenttä
     document.querySelector(".app").classList.remove("hidepanel");
-    $("say").focus();
+    $("say").style.display = "block"; $("say").focus();
     info("Tämä selain ei tue suoraa puheentunnistusta. Paina näppäimistön mikrofonia ja sano komento – tai avaa demo Safarissa, jolloin 🎤 toimii yhdellä napautuksella.");
     return;
   }
@@ -302,11 +301,10 @@ function toggleMic() {
   if (window.self !== window.top) info("Huom: demo on upotettu toiselle sivulle, jolloin selain voi estää mikrofonin. Jos mitään ei tapahdu, avaa demo omasta osoitteesta.");
   try {
     listening = true; unlockAudio(); startOnce();
-    $("mic").textContent = "⏹ Lopeta puheohjaus"; $("mic").classList.add("on"); $("micFab").classList.add("on");
+    $("micFab").classList.add("on");
     setTimeout(() => { if (listening && !heard && $("micInfo").textContent.startsWith("Huom")) info("Mikrofoni ei käynnistynyt tässä näkymässä. Avaa demo omasta HTTPS-osoitteesta (esim. GitHub Pages)."); }, 6000);
   } catch (e) { stopMic("Puheohjausta ei voitu käynnistää: " + e.message); }
 }
-$("mic").onclick = toggleMic;
 $("micFab").onclick = toggleMic;
 
 // Takka-animaatio
