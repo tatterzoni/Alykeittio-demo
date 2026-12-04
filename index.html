@@ -22,49 +22,87 @@ html,body{height:100%;background:#050505;color:var(--fg);font-family:system-ui,-
 .screen{position:relative;flex:1;container-type:size;background:var(--bg);overflow:hidden}
 .view{position:absolute;inset:0;display:none}
 .view.active{display:flex}
-#v-resepti{padding:5cqh 4cqw;gap:4cqw}
+#v-resepti{padding:3cqmin 4cqw;gap:4cqw}
 #v-resepti .main{flex:2;display:flex;flex-direction:column;justify-content:center}
 #v-resepti .side{flex:1;border-left:1px solid #2b2824;padding-left:3cqw;display:flex;flex-direction:column;justify-content:center}
-.r-title{font-size:4.4cqh;font-weight:700}
-.r-count{color:var(--accent);font-size:3.2cqh;margin:1.5cqh 0 3cqh;font-variant-numeric:tabular-nums}
-.r-step{font-size:7cqh;line-height:1.2;font-weight:600}
-.r-next{color:var(--muted);font-size:3cqh;margin-top:4cqh}
-.side h3{font-size:2.6cqh;color:var(--muted);font-weight:600;margin-bottom:1.5cqh}
-.side li{font-size:2.9cqh;list-style:none;padding:.8cqh 0;border-bottom:1px solid #22201d}
-.dots{display:flex;gap:.9cqh;margin-top:4cqh}
-.dots span{width:1.5cqh;height:1.5cqh;border-radius:50%;background:#3a352f}
+.r-title{font-size:4.4cqmin;font-weight:700}
+.r-count{color:var(--accent);font-size:3cqmin;margin:1cqmin 0 2.5cqmin;font-variant-numeric:tabular-nums}
+.r-step{font-size:6cqmin;line-height:1.2;font-weight:600}
+.r-next{color:var(--muted);font-size:2.8cqmin;margin-top:3cqmin}
+.side h3{font-size:2.6cqmin;color:var(--muted);font-weight:600;margin-bottom:1.5cqmin}
+.side li{font-size:2.9cqmin;list-style:none;padding:.8cqmin 0;border-bottom:1px solid #22201d}
+.dots{display:flex;gap:.9cqmin;margin-top:3cqmin}
+.dots span{width:1.5cqmin;height:1.5cqmin;border-radius:50%;background:#3a352f}
 .dots span.on{background:var(--accent)}
 #v-takka{background:#000}
 #fire{width:100%;height:100%;display:block}
 #v-kello,#v-ajastin{flex-direction:column;align-items:center;justify-content:center}
-.big{font-size:28cqh;font-weight:200;font-variant-numeric:tabular-nums}
-.sub{font-size:4cqh;color:var(--muted);margin-top:2cqh;text-align:center;padding:0 4cqw}
+.big{font-size:22cqmin;font-weight:200;font-variant-numeric:tabular-nums}
+.sub{font-size:4cqmin;color:var(--muted);margin-top:2cqmin;text-align:center;padding:0 4cqw}
 .done{animation:blink 1s steps(2) infinite;color:var(--accent)}
 @keyframes blink{50%{opacity:.25}}
-.egg{position:relative;width:52cqh;height:52cqh}
+.egg{position:relative;width:44cqmin;height:44cqmin}
 .egg svg{width:100%;height:100%;transform:rotate(-90deg)}
 .egg .trk{fill:none;stroke:#2a2520;stroke-width:10}
 .egg .prg{fill:none;stroke:#ff8a2a;stroke-width:10;stroke-linecap:round;stroke-dasharray:553;stroke-dashoffset:0;transition:stroke-dashoffset .3s linear}
 .egg .prg.idle{stroke:#5a4a3a}
 .eggc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
-#tBig{font-size:13cqh;font-weight:300;font-variant-numeric:tabular-nums}
-#tLabel{font-size:2.8cqh;color:var(--muted);margin-top:1cqh}
-.eggbtns{display:flex;gap:2.5cqw;margin-top:4cqh}
-.eggbtns button{min-width:max(56px,13cqh);min-height:max(48px,9cqh);border-radius:999px;border:1px solid #3a352f;background:#221e19;color:var(--fg);font:600 max(16px,3.6cqh) system-ui;cursor:pointer;padding:0 3cqh}
-.eggbtns button.go{background:var(--accent);color:#1b1008;border-color:var(--accent);min-width:max(120px,26cqh)}
+#tBig{font-size:11cqmin;font-weight:300;font-variant-numeric:tabular-nums}
+#tLabel{font-size:2.8cqmin;color:var(--muted);margin-top:1cqmin}
+.eggbtns{display:flex;gap:2.5cqw;margin-top:3cqmin}
+.eggbtns button{min-width:max(56px,13cqmin);min-height:max(48px,9cqmin);border-radius:999px;border:1px solid #3a352f;background:#221e19;color:var(--fg);font:600 max(16px,3.6cqmin) system-ui;cursor:pointer;padding:0 3cqmin}
+.eggbtns button.go{background:var(--accent);color:#1b1008;border-color:var(--accent);min-width:max(120px,26cqmin)}
 .eggbtns button.go.stop{background:#5a2320;color:#fff;border-color:#5a2320}
-.egghint{font-size:2.3cqh;color:#6e665d;margin-top:3cqh;text-align:center;padding:0 4cqw}
-#pill{position:absolute;top:3cqh;right:3cqw;background:rgba(20,18,16,.85);border:1px solid #3a352f;border-radius:999px;padding:1.2cqh 2.4cqh;font-size:3.6cqh;font-variant-numeric:tabular-nums;display:none;z-index:5}
+.egghint{font-size:2.3cqmin;color:#6e665d;margin-top:3cqmin;text-align:center;padding:0 4cqw}
+#pill{position:absolute;top:2cqmin;right:3cqw;background:rgba(20,18,16,.85);border:1px solid #3a352f;border-radius:999px;padding:1.2cqmin 2.4cqmin;font-size:3.6cqmin;font-variant-numeric:tabular-nums;display:none;z-index:5}
 #pill.show{display:block}
-.tag{position:absolute;left:3cqw;bottom:2.4cqh;font-size:max(11px,1.9cqh);color:#6e665d;z-index:5}
-#micFab{position:absolute;left:2cqw;top:2.5cqh;z-index:6;width:max(48px,9cqh);height:max(48px,9cqh);border-radius:50%;border:1px solid #3a352f;background:rgba(40,36,31,.85);color:#fff;font-size:max(22px,4.5cqh);cursor:pointer}
-#micFab.on{background:#ff8a2a;box-shadow:0 0 0 6px rgba(255,138,42,.25);animation:pulse 1.4s ease-in-out infinite}
+.tag{position:absolute;left:3cqw;bottom:2.4cqmin;font-size:max(11px,1.9cqmin);color:#6e665d;z-index:5}
+#led{position:absolute;left:0;right:0;top:0;height:1.2cqmin;z-index:6;background:linear-gradient(180deg,rgba(255,200,130,.9),rgba(255,150,60,0));box-shadow:0 0 3cqmin 1cqmin rgba(255,170,90,.35);transition:opacity .4s}
+#led.off{opacity:0}
+.topbar{position:absolute;left:0;right:0;top:0;height:19cqmin;display:flex;align-items:center;gap:2cqw;padding:1.6cqmin 2.5cqw 1cqmin;border-bottom:1px solid #1f1c19;background:var(--bg);z-index:4}
+.stories{flex:1;display:flex;gap:2.4cqw;overflow-x:auto;scrollbar-width:none;padding:.5cqmin 0}
+.stories::-webkit-scrollbar{display:none}
+.story{flex:none;display:flex;flex-direction:column;align-items:center;gap:.9cqmin;background:none;border:0;color:var(--fg);cursor:pointer;padding:0}
+.ring{display:block;width:max(52px,11.5cqmin);height:max(52px,11.5cqmin);border-radius:50%;padding:max(2px,.5cqmin);background:conic-gradient(from 200deg,#ffc15e,#ff7a2a,#e8456b,#ffc15e)}
+.story.seen .ring{background:#3a352f}
+.story.cur .ring{background:conic-gradient(from 200deg,#ffc15e,#ff7a2a,#e8456b,#ffc15e);box-shadow:0 0 0 max(2px,.4cqmin) rgba(255,138,42,.25)}
+.av{display:flex;width:100%;height:100%;border-radius:50%;background:#1f1b17;border:max(2px,.5cqmin) solid var(--bg);align-items:center;justify-content:center;font-size:max(22px,5cqmin)}
+.sl{font-size:max(11px,1.9cqmin);color:var(--muted);max-width:max(64px,14cqmin);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.story.cur .sl{color:var(--fg);font-weight:600}
+.tbtns{display:flex;gap:1.2cqw;align-items:center}
+#micFab{width:max(44px,8cqmin);height:max(44px,8cqmin);border-radius:50%;border:1px solid #3a352f;background:#221e19;color:#fff;font-size:max(20px,3.8cqmin);cursor:pointer}
+#micFab.on{background:#ff8a2a;border-color:#ff8a2a;box-shadow:0 0 0 6px rgba(255,138,42,.25);animation:pulse 1.4s ease-in-out infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 14px rgba(255,138,42,0)}}
-.fsbtn{position:absolute;right:2cqw;bottom:2cqh;z-index:6;width:44px;height:44px;border-radius:50%;background:rgba(40,36,31,.55);color:#a59d93;border:1px solid #2f2a24;font:600 18px system-ui;cursor:pointer;opacity:.6}
-.fsbtn:hover,.fsbtn:focus-visible{opacity:1}
+.fsbtn{width:44px;height:44px;border-radius:50%;background:transparent;color:#7d7368;border:1px solid #2f2a24;font:600 18px system-ui;cursor:pointer}
+.content{position:absolute;left:0;right:0;top:19cqmin;bottom:12cqmin}
+.tabbar{position:absolute;left:0;right:0;bottom:0;height:12cqmin;display:flex;justify-content:space-around;align-items:center;border-top:1px solid #1f1c19;background:var(--bg);z-index:4;padding:0 2cqw}
+.tabbar button{background:none;border:0;color:#7d7368;display:flex;flex-direction:column;align-items:center;gap:.7cqmin;font:600 max(11px,1.9cqmin) system-ui;min-width:56px;min-height:44px;cursor:pointer;padding:.5cqmin 2cqw}
+.tabbar svg{width:max(22px,4.6cqmin);height:max(22px,4.6cqmin);fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tabbar button.on{color:var(--fg)}
+.tabbar button.on svg{stroke:var(--accent)}
+#v-asetukset{align-items:center;justify-content:center}
+.set{width:min(92%,90cqmin)}
+.set h2{font-size:4cqmin;margin-bottom:2cqmin}
+.srow{display:flex;align-items:center;justify-content:space-between;gap:3cqw;padding:2cqmin 0;border-bottom:1px solid #22201d}
+.srow b{display:block;font-size:max(15px,3cqmin)}
+.srow span{display:block;font-size:max(12px,2.2cqmin);color:var(--muted);margin-top:.4cqmin}
+.sw{flex:none;width:max(48px,9cqmin);height:max(28px,5cqmin);border-radius:999px;border:0;background:#3a352f;position:relative;cursor:pointer}
+.sw::after{content:"";position:absolute;top:10%;left:6%;width:42%;height:80%;border-radius:50%;background:#f4efe8;transition:left .2s}
+.sw.on{background:var(--accent)}
+.sw.on::after{left:52%}
+#bright{width:max(120px,28cqmin);accent-color:var(--accent)}
 </style>
-<div class="app">
+<div class="app hidepanel">
   <main class="screen" id="screen" aria-label="Keittiön välitilanäyttö">
+    <div id="led"></div>
+    <header class="topbar">
+      <div class="stories" id="stories" aria-label="Reseptit"></div>
+      <div class="tbtns">
+        <button id="micFab" aria-label="Puheohjaus" title="Puheohjaus">🎤</button>
+        <button class="fsbtn" id="toggle" aria-label="Näytä ohjain" title="Näytä ohjain">⇤</button>
+      </div>
+    </header>
+    <div class="content">
     <section id="v-resepti" class="view">
       <div class="main">
         <div class="r-title" id="rTitle"></div>
@@ -88,9 +126,19 @@ html,body{height:100%;background:#050505;color:var(--fg);font-family:system-ui,-
         <button id="tPlus" aria-label="Lisää minuutti">+1</button>
       </div>
     </section>
+    <section id="v-asetukset" class="view">
+      <div class="set">
+        <h2>Asetukset</h2>
+        <div class="srow"><div><b>Puheohjaus</b><span id="setMic">Kuuntele komentoja</span></div><button class="sw" id="swMic" role="switch" aria-checked="false" aria-label="Puheohjaus"></button></div>
+        <div class="srow"><div><b>Äänimerkki</b><span>Ajastimen hälytys</span></div><button class="sw on" id="swSound" role="switch" aria-checked="true" aria-label="Äänimerkki"></button></div>
+        <div class="srow"><div><b>LED-valo</b><span>Yläkaapin epäsuora valo</span></div><button class="sw on" id="swLed" role="switch" aria-checked="true" aria-label="LED-valo"></button></div>
+        <div class="srow"><div><b>Kirkkaus</b><span>Näytön kirkkaus</span></div><input type="range" id="bright" min="40" max="100" value="100" aria-label="Kirkkaus"></div>
+        <div class="srow"><div><b>Tietoja</b><span>Älykeittiö · demo 0.3 · reseptit ovat esimerkkejä</span></div></div>
+      </div>
+    </section>
     <div id="pill"></div>
-    <button class="fsbtn" id="toggle" aria-label="Piilota ohjain" title="Piilota ohjain">⇥</button>
-    <button id="micFab" aria-label="Puheohjaus" title="Puheohjaus">🎤</button>
+    </div>
+    <nav class="tabbar" aria-label="Valikko"><button data-view="resepti" aria-label="Resepti"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg><span>Resepti</span></button><button data-view="takka" aria-label="Takka"><svg viewBox="0 0 24 24"><path d="M12 22c4 0 7-2.7 7-6.6 0-3.2-2.2-5.6-4-7.4-.3 2-1.3 3.2-2.5 3.6C13 8 11.5 5 9 2c.2 3.3-2 5.6-3.6 7.6A8.8 8.8 0 0 0 5 15.4C5 19.3 8 22 12 22z"/></svg><span>Takka</span></button><button data-view="ajastin" aria-label="Ajastin"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6M12 2v3"/></svg><span>Ajastin</span></button><button data-view="kello" aria-label="Kello"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Kello</span></button><button data-view="asetukset" aria-label="Asetukset"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Asetukset</span></button></nav>
   </main>
 
 <style>
@@ -156,13 +204,20 @@ html,body{height:100%;background:#050505;color:var(--fg);font-family:system-ui,-
 <script>
 {
 const recipes = [
-  { title:"Kermasienirisotto", ingredients:["300 g risottoriisiä","250 g herkkusieniä","1 sipuli","2 valkosipulinkynttä","1 l kasvislientä","1 dl kermaa","50 g parmesaania","2 rkl voita"],
+  { e:"🍄", title:"Kermasienirisotto", ingredients:["300 g risottoriisiä","250 g herkkusieniä","1 sipuli","2 valkosipulinkynttä","1 l kasvislientä","1 dl kermaa","50 g parmesaania","2 rkl voita"],
     steps:["Kuumenna voi kattilassa keskilämmöllä.","Lisää viipaloidut sienet ja paista, kunnes neste on haihtunut.","Lisää hienonnettu sipuli ja valkosipuli. Kuullota 2 minuuttia.","Lisää risottoriisi ja sekoita, kunnes jyvät kiiltävät.","Lisää kuumaa lientä kauhallinen kerrallaan. Sekoita, kunnes neste imeytyy.","Jatka liemen lisäämistä noin 18 minuuttia, kunnes riisi on kypsää.","Sekoita joukkoon kerma ja raastettu parmesaani.","Mausta suolalla ja pippurilla. Anna levätä 2 minuuttia ja tarjoile."] },
-  { title:"Kanakeitto", ingredients:["500 g kananpojan fileetä","4 perunaa","2 porkkanaa","1 sipuli","1,5 l vettä","2 kanaliemikuutiota","tilliä"],
-    steps:["Kuumenna vesi kiehuvaksi ja lisää liemikuutiot.","Lisää kuutioidut perunat, porkkanat ja sipuli.","Keitä 10 minuuttia.","Lisää kuutioitu kana ja keitä vielä 10 minuuttia.","Mausta ja lisää tilli juuri ennen tarjoilua."] }
+  { e:"🍲", title:"Kanakeitto", ingredients:["500 g kananpojan fileetä","4 perunaa","2 porkkanaa","1 sipuli","1,5 l vettä","2 kanaliemikuutiota","tilliä"],
+    steps:["Kuumenna vesi kiehuvaksi ja lisää liemikuutiot.","Lisää kuutioidut perunat, porkkanat ja sipuli.","Keitä 10 minuuttia.","Lisää kuutioitu kana ja keitä vielä 10 minuuttia.","Mausta ja lisää tilli juuri ennen tarjoilua."] },
+  { e:"🐟", title:"Lohikeitto", ingredients:["400 g lohifileetä","6 perunaa","1 purjo","1 l vettä","1 kalaliemikuutio","2 dl ruokakermaa","tilliä"],
+    steps:["Kuumenna vesi ja lisää kalaliemikuutio.","Lisää kuutioidut perunat ja purjo. Keitä 10 minuuttia.","Lisää paloiteltu lohi ja keitä hiljaa 5 minuuttia.","Lisää kerma ja kuumenna, mutta älä keitä.","Mausta ja ripottele päälle tilliä."] },
+  { e:"🍝", title:"Jauhelihakastike", ingredients:["400 g naudan jauhelihaa","1 sipuli","1 porkkana","400 g tomaattimurskaa","1 dl vettä","pastaa"],
+    steps:["Ruskista jauheliha pannulla.","Lisää hienonnettu sipuli ja raastettu porkkana. Paista 3 minuuttia.","Lisää tomaattimurska ja vesi.","Hauduta miedolla lämmöllä 15 minuuttia.","Keitä pasta pakkauksen ohjeen mukaan ja tarjoile."] },
+  { e:"🥞", title:"Pannukakku", ingredients:["4 dl maitoa","2 munaa","2 dl vehnäjauhoja","1 rkl sokeria","½ tl suolaa","50 g voita"],
+    steps:["Kuumenna uuni 225 asteeseen.","Vatkaa maito, munat, sokeri ja suola.","Lisää jauhot vähitellen vatkaten.","Sulata voi uunipellillä ja kaada taikina päälle.","Paista uunin keskitasolla noin 25 minuuttia."] }
 ];
-const VIEWS = ["resepti","takka","kello","ajastin"];
-const st = { view:"resepti", recipe:0, step:0, timerEnd:null, timerLabel:null, setMin:5, timerTotal:0 };
+const VIEWS = ["resepti","takka","kello","ajastin","asetukset"];
+const st = { view:"resepti", recipe:0, step:0, timerEnd:null, timerLabel:null, setMin:5, timerTotal:0, sound:true, led:true };
+const seen = new Set([0]);
 const $ = id => document.getElementById(id);
 let alarmed = false, audioCtx = null;
 
@@ -171,7 +226,7 @@ function send(action, value) {
   if (action === "view" && VIEWS.includes(value)) st.view = value;
   else if (action === "next") { if (st.step < r.steps.length - 1) st.step++; st.view = "resepti"; }
   else if (action === "prev") { if (st.step > 0) st.step--; st.view = "resepti"; }
-  else if (action === "recipe") { st.recipe = value; st.step = 0; st.view = "resepti"; }
+  else if (action === "recipe") { st.recipe = value; st.step = 0; st.view = "resepti"; seen.add(value); }
   else if (action === "timer" && value > 0 && value <= 600) { st.setMin = value; startTimer(value); }
   else if (action === "timerStart") { startTimer(st.setMin); st.view = "ajastin"; }
   else if (action === "timerSet" && value > 0 && value <= 600) { st.setMin = value; st.view = "ajastin"; }
@@ -198,6 +253,8 @@ function render() {
   $("rDots").innerHTML = r.steps.map((_, i) => `<span class="${i <= st.step ? "on" : ""}"></span>`).join("");
   document.querySelectorAll("[data-view]").forEach(b => b.classList.toggle("on", b.dataset.view === st.view));
   $("recipe").value = String(st.recipe);
+  $("stories").innerHTML = recipes.map((x, i) => `<button class="story${i === st.recipe ? " cur" : seen.has(i) ? " seen" : ""}" data-r="${i}" aria-label="${x.title}"><span class="ring"><span class="av">${x.e}</span></span><span class="sl">${x.title}</span></button>`).join("");
+  document.querySelectorAll(".story").forEach(b => b.onclick = () => send("recipe", Number(b.dataset.r)));
   $("count").textContent = `Vaihe ${st.step + 1} / ${r.steps.length}`;
   $("step").textContent = r.steps[st.step];
 }
@@ -209,7 +266,7 @@ function unlockAudio() {
 }
 function beep() {
   try {
-    if (!audioCtx) return;
+    if (!audioCtx || !st.sound) return;
     for (let i = 0; i < 3; i++) {
       const o = audioCtx.createOscillator(), g = audioCtx.createGain();
       o.frequency.value = 880; o.connect(g); g.connect(audioCtx.destination);
@@ -256,11 +313,15 @@ $("tMinus").onclick = () => send("timerAdj", -1);
 $("tPlus").onclick = () => send("timerAdj", 1);
 $("tStart").onclick = () => send(st.timerEnd ? "timerStop" : "timerStart");
 $("toggle").onclick = () => { const h = document.querySelector(".app").classList.toggle("hidepanel"); $("toggle").textContent = h ? "⇤" : "⇥"; $("toggle").title = h ? "Näytä ohjain" : "Piilota ohjain"; };
+function setSw(el, on) { el.classList.toggle("on", on); el.setAttribute("aria-checked", on ? "true" : "false"); }
+$("swSound").onclick = () => { st.sound = !st.sound; setSw($("swSound"), st.sound); };
+$("swLed").onclick = () => { st.led = !st.led; setSw($("swLed"), st.led); $("led").classList.toggle("off", !st.led); };
+$("bright").oninput = e => { $("screen").style.filter = "brightness(" + (e.target.value / 100) + ")"; };
 document.addEventListener("keydown", e => {
   if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
   const k = e.key;
   if (k === "ArrowRight") send("next"); else if (k === "ArrowLeft") send("prev");
-  else if (k >= "1" && k <= "4") send("view", VIEWS[Number(k) - 1]);
+  else if (k >= "1" && k <= "5") send("view", VIEWS[Number(k) - 1]);
   else if (k.toLowerCase() === "t") send("view", "ajastin"); else if (k === "Escape") send("timerStop");
   else if (k === "+") send("timerAdj", 1); else if (k === "-") send("timerAdj", -1);
   else if (k === "Enter" && st.view === "ajastin") send(st.timerEnd ? "timerStop" : "timerStart");
@@ -291,6 +352,10 @@ function handleSpeech(text) {
   if (/takka|tuli|tunnelma/.test(t)) return send("view", "takka");
   if (/kello|aika/.test(t)) return send("view", "kello");
   if (/resepti|ohje/.test(t)) return send("view", "resepti");
+  if (/asetu/.test(t)) return send("view", "asetukset");
+  if (/lohi/.test(t)) return send("recipe", 2);
+  if (/jauheliha|kastike|pasta/.test(t)) return send("recipe", 3);
+  if (/pannukak|pannari/.test(t)) return send("recipe", 4);
   if (/kana/.test(t)) return send("recipe", 1);
   if (/risotto|sieni/.test(t)) return send("recipe", 0);
 }
@@ -316,6 +381,7 @@ const ERR = {
   "no-speech": "En kuullut puhetta – yritä uudelleen lähempänä."
 };
 function stopMic(msg) {
+  setSw($("swMic"), false);
   listening = false; try { rec && rec.abort(); } catch (e) {}
   $("micFab").classList.remove("on");
   if (msg) info(msg);
@@ -342,12 +408,13 @@ function toggleMic() {
   if (listening) return stopMic("Puheohjaus pois päältä.");
   if (window.self !== window.top) info("Huom: demo on upotettu toiselle sivulle, jolloin selain voi estää mikrofonin. Jos mitään ei tapahdu, avaa demo omasta osoitteesta.");
   try {
-    listening = true; unlockAudio(); startOnce();
+    listening = true; unlockAudio(); startOnce(); setSw($("swMic"), true);
     $("micFab").classList.add("on");
     setTimeout(() => { if (listening && !heard && $("micInfo").textContent.startsWith("Huom")) info("Mikrofoni ei käynnistynyt tässä näkymässä. Avaa demo omasta HTTPS-osoitteesta (esim. GitHub Pages)."); }, 6000);
   } catch (e) { stopMic("Puheohjausta ei voitu käynnistää: " + e.message); }
 }
 $("micFab").onclick = toggleMic;
+$("swMic").onclick = toggleMic;
 
 // Takka-animaatio
 const canvas = $("fire"), ctx = canvas.getContext("2d");
