@@ -41,6 +41,19 @@ html,body{height:100%;background:#050505;color:var(--fg);font-family:system-ui,-
 .sub{font-size:4cqh;color:var(--muted);margin-top:2cqh;text-align:center;padding:0 4cqw}
 .done{animation:blink 1s steps(2) infinite;color:var(--accent)}
 @keyframes blink{50%{opacity:.25}}
+.egg{position:relative;width:52cqh;height:52cqh}
+.egg svg{width:100%;height:100%;transform:rotate(-90deg)}
+.egg .trk{fill:none;stroke:#2a2520;stroke-width:10}
+.egg .prg{fill:none;stroke:#ff8a2a;stroke-width:10;stroke-linecap:round;stroke-dasharray:553;stroke-dashoffset:0;transition:stroke-dashoffset .3s linear}
+.egg .prg.idle{stroke:#5a4a3a}
+.eggc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#tBig{font-size:13cqh;font-weight:300;font-variant-numeric:tabular-nums}
+#tLabel{font-size:2.8cqh;color:var(--muted);margin-top:1cqh}
+.eggbtns{display:flex;gap:2.5cqw;margin-top:4cqh}
+.eggbtns button{min-width:max(56px,13cqh);min-height:max(48px,9cqh);border-radius:999px;border:1px solid #3a352f;background:#221e19;color:var(--fg);font:600 max(16px,3.6cqh) system-ui;cursor:pointer;padding:0 3cqh}
+.eggbtns button.go{background:var(--accent);color:#1b1008;border-color:var(--accent);min-width:max(120px,26cqh)}
+.eggbtns button.go.stop{background:#5a2320;color:#fff;border-color:#5a2320}
+.egghint{font-size:2.3cqh;color:#6e665d;margin-top:3cqh;text-align:center;padding:0 4cqw}
 #pill{position:absolute;top:3cqh;right:3cqw;background:rgba(20,18,16,.85);border:1px solid #3a352f;border-radius:999px;padding:1.2cqh 2.4cqh;font-size:3.6cqh;font-variant-numeric:tabular-nums;display:none;z-index:5}
 #pill.show{display:block}
 .tag{position:absolute;left:3cqw;bottom:2.4cqh;font-size:max(11px,1.9cqh);color:#6e665d;z-index:5}
@@ -63,7 +76,18 @@ html,body{height:100%;background:#050505;color:var(--fg);font-family:system-ui,-
     </section>
     <section id="v-takka" class="view"><canvas id="fire"></canvas></section>
     <section id="v-kello" class="view"><div class="big" id="clock">00.00</div><div class="sub" id="date"></div></section>
-    <section id="v-ajastin" class="view"><div class="big" id="tBig">--.--</div><div class="sub" id="tLabel"></div></section>
+    <section id="v-ajastin" class="view">
+      <div class="egg">
+        <svg viewBox="0 0 200 200" aria-hidden="true"><circle class="trk" cx="100" cy="100" r="88"/><circle id="ringP" class="prg" cx="100" cy="100" r="88"/></svg>
+        <div class="eggc"><div id="tBig">05.00</div><div id="tLabel"></div></div>
+      </div>
+      <div class="eggbtns">
+        <button id="tMinus" aria-label="Vähennä minuutti">−1</button>
+        <button id="tStart" class="go">Käynnistä</button>
+        <button id="tPlus" aria-label="Lisää minuutti">+1</button>
+      </div>
+      <div class="egghint">Sano "lisää", "vähennä", "kymmenen minuuttia", "käynnistä" tai "pysäytä"</div>
+    </section>
     <div id="pill"></div>
     <div class="tag">Demo – reseptit ovat esimerkkejä</div>
     <button class="fsbtn" id="toggle">Piilota ohjain</button>
@@ -145,7 +169,7 @@ const recipes = [
     steps:["Kuumenna vesi kiehuvaksi ja lisää liemikuutiot.","Lisää kuutioidut perunat, porkkanat ja sipuli.","Keitä 10 minuuttia.","Lisää kuutioitu kana ja keitä vielä 10 minuuttia.","Mausta ja lisää tilli juuri ennen tarjoilua."] }
 ];
 const VIEWS = ["resepti","takka","kello","ajastin"];
-const st = { view:"resepti", recipe:0, step:0, timerEnd:null, timerLabel:null };
+const st = { view:"resepti", recipe:0, step:0, timerEnd:null, timerLabel:null, setMin:5, timerTotal:0 };
 const $ = id => document.getElementById(id);
 let alarmed = false, audioCtx = null;
 
@@ -155,10 +179,19 @@ function send(action, value) {
   else if (action === "next") { if (st.step < r.steps.length - 1) st.step++; st.view = "resepti"; }
   else if (action === "prev") { if (st.step > 0) st.step--; st.view = "resepti"; }
   else if (action === "recipe") { st.recipe = value; st.step = 0; st.view = "resepti"; }
-  else if (action === "timer" && value > 0 && value <= 600) { st.timerEnd = Date.now() + Math.round(value * 60000); st.timerLabel = value + " min"; alarmed = false; unlockAudio(); }
+  else if (action === "timer" && value > 0 && value <= 600) { st.setMin = value; startTimer(value); }
+  else if (action === "timerStart") { startTimer(st.setMin); st.view = "ajastin"; }
+  else if (action === "timerSet" && value > 0 && value <= 600) { st.setMin = value; st.view = "ajastin"; }
+  else if (action === "timerAdj") {
+    if (st.timerEnd && st.timerEnd > Date.now()) { st.timerEnd = Math.max(Date.now() + 1000, st.timerEnd + value * 60000); st.timerTotal = Math.max(st.timerEnd - Date.now(), st.timerTotal + value * 60000); }
+    else { st.setMin = Math.min(180, Math.max(1, Math.round(st.setMin + value))); }
+    st.view = "ajastin";
+  }
   else if (action === "timerStop") { st.timerEnd = null; st.timerLabel = null; }
   render(); tick();
 }
+
+function startTimer(min) { st.timerTotal = Math.round(min * 60000); st.timerEnd = Date.now() + st.timerTotal; st.timerLabel = min + " min"; alarmed = false; unlockAudio(); }
 
 function render() {
   const r = recipes[st.recipe];
@@ -202,13 +235,18 @@ function tick() {
     const left = st.timerEnd - Date.now();
     const txt = left > 0 ? fmt(left) : "Valmis!";
     $("tBig").textContent = txt; $("tBig").classList.toggle("done", left <= 0);
-    $("tLabel").textContent = st.timerLabel || "";
+    $("tLabel").textContent = left > 0 ? "Käynnissä · " + (st.timerLabel || "") : "Aika on kulunut";
+    $("ringP").classList.remove("idle");
+    $("ringP").style.strokeDashoffset = String(553 * (1 - Math.max(0, left) / (st.timerTotal || 1)));
+    $("tStart").textContent = left > 0 ? "Pysäytä" : "Kuittaa"; $("tStart").classList.add("stop");
     $("pill").textContent = "⏱ " + txt; $("pill").classList.toggle("show", st.view !== "ajastin");
     $("timer").textContent = txt;
     if (left <= 0 && !alarmed) { alarmed = true; beep(); }
   } else {
-    $("tBig").textContent = "--.--"; $("tBig").classList.remove("done");
-    $("tLabel").textContent = "Ei ajastinta. Aseta ajastin ohjaimesta.";
+    $("tBig").textContent = fmt(st.setMin * 60000); $("tBig").classList.remove("done");
+    $("tLabel").textContent = "Säädä aika ja käynnistä";
+    $("ringP").classList.add("idle"); $("ringP").style.strokeDashoffset = "0";
+    $("tStart").textContent = "Käynnistä"; $("tStart").classList.remove("stop");
     $("pill").classList.remove("show"); $("timer").textContent = "--.--";
   }
 }
@@ -221,29 +259,40 @@ $("next").onclick = () => send("next");
 $("stop").onclick = () => send("timerStop");
 $("setCustom").onclick = () => { const v = Number($("custom").value.replace(",", ".")); if (v > 0) { send("timer", v); $("custom").value = ""; $("custom").blur(); } };
 $("recipe").onchange = e => send("recipe", Number(e.target.value));
+$("tMinus").onclick = () => send("timerAdj", -1);
+$("tPlus").onclick = () => send("timerAdj", 1);
+$("tStart").onclick = () => send(st.timerEnd ? "timerStop" : "timerStart");
 $("toggle").onclick = () => { const h = document.querySelector(".app").classList.toggle("hidepanel"); $("toggle").textContent = h ? "Näytä ohjain" : "Piilota ohjain"; };
 document.addEventListener("keydown", e => {
   if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
   const k = e.key;
   if (k === "ArrowRight") send("next"); else if (k === "ArrowLeft") send("prev");
   else if (k >= "1" && k <= "4") send("view", VIEWS[Number(k) - 1]);
-  else if (k.toLowerCase() === "t") send("timer", 5); else if (k === "Escape") send("timerStop");
+  else if (k.toLowerCase() === "t") send("view", "ajastin"); else if (k === "Escape") send("timerStop");
+  else if (k === "+") send("timerAdj", 1); else if (k === "-") send("timerAdj", -1);
+  else if (k === "Enter" && st.view === "ajastin") send(st.timerEnd ? "timerStop" : "timerStart");
 });
 render(); tick(); setInterval(tick, 250);
 
 // Puheohjaus: selaimen puheentunnistus, suomeksi
 const NUM = { yksi:1, yhden:1, kaksi:2, kahden:2, kolme:3, kolmen:3, neljä:4, neljän:4, viisi:5, viiden:5, kuusi:6, kuuden:6, seitsemän:7, kahdeksan:8, yhdeksän:9, kymmenen:10, viisitoista:15, kaksikymmentä:20, puoli:0.5 };
+const NUMKEYS = Object.keys(NUM).sort((a, b) => b.length - a.length);
+function spokenNumber(t) {
+  const m = t.match(/(\d+[.,]?\d*)/);
+  if (m) return Number(m[1].replace(",", "."));
+  for (const w of NUMKEYS) if (t.includes(w)) return NUM[w];
+  return null;
+}
 function handleSpeech(text) {
   const t = text.toLowerCase();
-  $("micInfo").textContent = "Kuulin: ”" + text + "”";
-  if (/pysäytä|lopeta ajastin|stop/.test(t)) return send("timerStop");
-  if (/ajastin|minuutti|minsa/.test(t)) {
-    let m = t.match(/(\d+[.,]?\d*)/);
-    let v = m ? Number(m[1].replace(",", ".")) : null;
-    if (v === null) for (const w in NUM) if (t.includes(w)) { v = NUM[w]; break; }
-    if (v) return send("timer", v);
-    return send("view", "ajastin");
-  }
+  $("micInfo").textContent = "Kuulin: \u201d" + text + "\u201d";
+  const n = spokenNumber(t);
+  if (/pysäytä|lopeta|stop|kuittaa/.test(t)) return send("timerStop");
+  if (/käynnistä|aloita|start|käyntiin|aloitetaan/.test(t)) return send("timerStart");
+  if (/lisää|plus|enemmän/.test(t)) return send("timerAdj", n || 1);
+  if (/vähennä|miinus|vähemmän/.test(t)) return send("timerAdj", -(n || 1));
+  if (/ajastin|munakello/.test(t)) return n ? send("timer", n) : send("view", "ajastin");
+  if (/minuut|minsa/.test(t) && n) return st.view === "ajastin" && !st.timerEnd ? send("timerSet", n) : send("timer", n);
   if (/seuraava|eteenpäin|next/.test(t)) return send("next");
   if (/edellinen|takaisin|taaksepäin/.test(t)) return send("prev");
   if (/takka|tuli|tunnelma/.test(t)) return send("view", "takka");
