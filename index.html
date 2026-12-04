@@ -190,16 +190,12 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
       <div class="srow"><div><b>Äänimerkki</b><span>Ajastimen hälytys</span></div><button class="sw on" id="swSound" role="switch" aria-checked="true" aria-label="Äänimerkki"></button></div>
       <div class="srow"><div><b>LED-valo</b><span>Yläkaapin epäsuora valo</span></div><button class="sw on" id="swLed" role="switch" aria-checked="true" aria-label="LED-valo"></button></div>
       <div class="srow"><div><b>Kirkkaus</b><span>Näytön kirkkaus</span></div><input type="range" id="bright" min="40" max="100" value="100" aria-label="Kirkkaus"></div>
-      <div class="srow"><div><b>Puheohjaus</b><span>Napauta mikrofonia ja sano esim. "seuraava", "takka", "ajastin", "lisää", "käynnistä", "kello" tai "koti"</span></div></div>
+      <div class="srow"><div><b>Puheohjaus</b><span>Napauta mikrofonia ja sano esim. "seuraava", "takka", "ajastin", "lisää", "käynnistä", "kello" tai "koti". Jos selaimessa ei ole puheentunnistusta, käytetään laitteessa toimivaa puhemallia – ääni ei lähde laitteelta.</span></div></div>
       <div class="srow"><div><b>Tietoja</b><span>Älykeittiö · demo 0.4 · reseptit ovat esimerkkejä</span></div></div>
     </div>
   </section>
 
   <div id="pill"></div>
-  <div id="dict" class="dict">
-    <input id="say" type="text" enterkeyhint="send" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Paina näppäimistön 🎙 ja sano komento" aria-label="Sanele komento">
-    <button id="dictX" aria-label="Sulje sanelu">✕</button>
-  </div>
   <div id="toast" role="status" aria-live="polite"></div>
 
   <nav class="nav" aria-label="Valikko">
@@ -358,9 +354,20 @@ const info = (t, keep) => { const el = $("toast"); el.textContent = t; el.classL
 const NUM = { yksi:1, yhden:1, kaksi:2, kahden:2, kolme:3, kolmen:3, neljä:4, neljän:4, viisi:5, viiden:5, kuusi:6, kuuden:6, seitsemän:7, kahdeksan:8, yhdeksän:9, kymmenen:10, viisitoista:15, kaksikymmentä:20, kolmekymmentä:30, puoli:0.5 };
 const NUMKEYS = Object.keys(NUM).sort((a, b) => b.length - a.length);
 function spokenNumber(t) { const m = t.match(/(\d+[.,]?\d*)/); if (m) return Number(m[1].replace(",", ".")); for (const w of NUMKEYS) if (t.includes(w)) return NUM[w]; return null; }
-function handleSpeech(text) {
-  const t = text.toLowerCase(), n = spokenNumber(t);
-  info("Kuulin: ”" + text + "”");
+const CMDS = ["seuraava","edellinen","takaisin","takka","kello","ajastin","lisää","vähennä","käynnistä","pysäytä","koti","asetukset","ainekset","resepti","risotto","kanakeitto","lohikeitto","jauheliha","pannukakku","minuuttia"];
+function lev(a, b) { const m = a.length, n = b.length, d = Array.from({ length: m + 1 }, (_, i) => [i]); for (let j = 1; j <= n; j++) d[0][j] = j; for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return d[m][n]; }
+function fuzzy(t) {
+  return t.split(/\s+/).map(w => {
+    if (w.length < 4 || /\d/.test(w)) return w;
+    let best = w, bd = 99;
+    for (const c of CMDS) { const d = lev(w, c); if (d < bd) { bd = d; best = c; } }
+    return bd <= (w.length >= 7 ? 2 : 1) ? best : w;
+  }).join(" ");
+}
+function handleSpeech(text, again) {
+  const t = String(text).toLowerCase().replace(/[.,!?;:"”“]/g, " ").replace(/\s+/g, " ").trim(), n = spokenNumber(t);
+  if (!t) return info("En kuullut komentoa – yritä uudelleen.");
+  if (!again) info("Kuulin: ”" + String(text).trim() + "”");
   if (/pysäytä|lopeta|stop|kuittaa/.test(t)) return send("timerStop");
   if (/käynnistä|aloita ajastin|start|käyntiin/.test(t)) return send("timerStart");
   if (/lisää|plus|enemmän/.test(t)) return send("timerAdj", n || 1);
@@ -376,15 +383,9 @@ function handleSpeech(text) {
   if (/ainek/.test(t)) { send("view", "resepti"); return $("sheet").classList.add("show"); }
   for (let i = 0; i < recipes.length; i++) if (recipes[i].keys.some(k => t.includes(k))) return send("open", i);
   if (/resepti|ohje/.test(t)) return send("view", "resepti");
-  info("En tunnistanut komentoa ”" + text + "”. Kokeile esim. ”seuraava” tai ”ajastin”.");
+  if (!again) { const f = fuzzy(t); if (f !== t) return handleSpeech(f, true); }
+  info("En tunnistanut komentoa ”" + String(text).trim() + "”. Kokeile esim. ”seuraava” tai ”ajastin”.");
 }
-let sayTimer = null, lastSaid = "";
-function runSaid() { const v = $("say").value.trim(); if (!v || v === lastSaid) return; lastSaid = v; handleSpeech(v); setTimeout(() => { if ($("say").value.trim() === v) $("say").value = ""; lastSaid = ""; }, 400); }
-$("say").addEventListener("input", () => { clearTimeout(sayTimer); sayTimer = setTimeout(runSaid, 1300); });
-$("say").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); clearTimeout(sayTimer); runSaid(); } });
-$("dictX").onclick = () => { $("dict").classList.remove("show"); $("say").blur(); };
-function openDictation(msg) { $("dict").classList.add("show"); $("say").focus(); info(msg || "Paina näppäimistön 🎙 ja sano komento, esim. ”seuraava”."); }
-
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 const IOS_OTHER = /CriOS|FxiOS|EdgiOS|OPiOS/.test(navigator.userAgent);
 const ERR = {
@@ -410,20 +411,100 @@ function startRec() {
     if (e.error === "aborted") return;
     micUi(false);
     if (e.error === "no-speech") return info("En kuullut komentoa – napauta mikrofonia ja yritä uudelleen.");
-    $("dict").classList.add("show");
-    info((ERR[e.error] || "Virhe puheentunnistuksessa: " + e.error) + " Voit käyttää sanelukenttää.");
+    useLocal = true; loadASR().catch(() => {});
+    info((ERR[e.error] || "Virhe puheentunnistuksessa: " + e.error) + " Vaihdettiin laitteen omaan puheentunnistukseen – napauta mikrofonia uudelleen.");
   };
   rec.onend = () => { if (pending && !handled) { handled = true; handleSpeech(pending); } if (listening) { micUi(false); if (!pending) info("Napauta mikrofonia ja sano komento."); } };
   rec.start();
 }
+// Laitteen oma puheentunnistus: mikrofoni (getUserMedia) + Whisper-malli selaimessa, ääni ei lähde laitteelta
+let useLocal = !SR || IOS_OTHER, asr = null, asrLoading = null, modelUi = false;
+function loadASR() {
+  if (asr) return Promise.resolve(asr);
+  if (asrLoading) return asrLoading;
+  asrLoading = (async () => {
+    const T = await import("https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.6");
+    T.env.allowLocalModels = false;
+    const files = {};
+    asr = await T.pipeline("automatic-speech-recognition", "Xenova/whisper-tiny", {
+      dtype: "q8", device: "wasm",
+      progress_callback: p => {
+        if (p.status === "progress" && p.total) {
+          files[p.file] = [p.loaded, p.total]; let l = 0, t = 0;
+          for (const k in files) { l += files[k][0]; t += files[k][1]; }
+          if (modelUi) info("Ladataan puhemallia laitteeseen… " + Math.round(100 * l / t) + " %", true);
+        }
+      }
+    });
+    return asr;
+  })();
+  asrLoading.catch(() => { asrLoading = null; });
+  return asrLoading;
+}
+let recCtx = null, recBusy = false, recStop = null;
+function resample(data, from, to) {
+  if (from === to) return data;
+  const ratio = from / to, out = new Float32Array(Math.floor(data.length / ratio));
+  for (let i = 0; i < out.length; i++) { const x = i * ratio, i0 = Math.floor(x), f = x - i0; out[i] = data[i0] * (1 - f) + (data[i0 + 1] || 0) * f; }
+  return out;
+}
+function startLocal() {
+  if (recBusy) { if (recStop) recStop(); return; }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return info("Tämä selain ei salli mikrofonin käyttöä. Avaa demo HTTPS-osoitteesta.");
+  recBusy = true; micUi(true); modelUi = false;
+  try { recCtx = new (window.AudioContext || window.webkitAudioContext)(); recCtx.resume(); } catch (e) {}
+  const modelP = loadASR();
+  modelP.catch(() => {});
+  info("Kuuntelen – sano komento", true);
+  navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }).then(stream => {
+    const src = recCtx.createMediaStreamSource(stream), proc = recCtx.createScriptProcessor(4096, 1, 1);
+    const chunks = [], t0 = performance.now(); let floor = 0, nFloor = 0, spoke = false, lastVoice = 0, done = false;
+    const finish = async () => {
+      if (done) return; done = true; recStop = null;
+      try { proc.disconnect(); src.disconnect(); } catch (e) {}
+      stream.getTracks().forEach(tr => tr.stop());
+      const rate = recCtx.sampleRate; try { recCtx.close(); } catch (e) {}
+      micUi(false);
+      if (!spoke) { recBusy = false; return info("En kuullut puhetta – napauta mikrofonia ja yritä uudelleen."); }
+      let len = 0; chunks.forEach(c => len += c.length);
+      const all = new Float32Array(len); let o = 0; chunks.forEach(c => { all.set(c, o); o += c.length; });
+      const audio = resample(all, rate, 16000);
+      try {
+        modelUi = true;
+        if (!asr) info("Ladataan puhemallia laitteeseen (vain ensimmäisellä kerralla)…", true);
+        const model = await modelP;
+        info("Tunnistetaan…", true);
+        const out = await model(audio, { language: "finnish", task: "transcribe" });
+        handleSpeech((out && out.text) || "");
+      } catch (e) {
+        info("Puhemallia ei voitu ladata. Ensimmäinen käyttö vaatii nettiyhteyden – yritä uudelleen.");
+      }
+      recBusy = false;
+    };
+    recStop = () => { spoke = spoke || chunks.length > 4; finish(); };
+    proc.onaudioprocess = e => {
+      if (done) return;
+      const d = e.inputBuffer.getChannelData(0); chunks.push(new Float32Array(d));
+      let sum = 0; for (let i = 0; i < d.length; i++) sum += d[i] * d[i];
+      const rms = Math.sqrt(sum / d.length), now = performance.now(), el = now - t0;
+      if (el < 350) { floor += rms; nFloor++; return; }
+      const thr = Math.max(0.012, (floor / Math.max(1, nFloor)) * 3);
+      if (rms > thr) { spoke = true; lastVoice = now; }
+      if ((spoke && now - lastVoice > 850) || el > 6000 || (!spoke && el > 4500)) finish();
+    };
+    src.connect(proc); proc.connect(recCtx.destination);
+  }).catch(() => { micUi(false); recBusy = false; info("Mikrofonin käyttö estettiin. Salli mikrofoni selaimen asetuksista ja yritä uudelleen."); });
+}
 $("micBtn").onclick = () => {
-  if (!SR || IOS_OTHER) return openDictation(IOS_OTHER ? "Tämä selain ei tue suoraa puheohjausta. Paina näppäimistön 🎙 ja sano komento – Safarissa mikrofoni toimii yhdellä napautuksella." : null);
+  unlockAudio();
+  if (useLocal || !SR) return startLocal();
   if (listening) { try { rec.stop(); } catch (e) {} return; }
   try {
-    micUi(true); unlockAudio(); startRec(); info("Käynnistetään mikrofonia…", true);
-    setTimeout(() => { if (listening && !started) { try { rec.abort(); } catch (e) {} micUi(false); $("dict").classList.add("show"); info("Mikrofoni ei käynnistynyt. Käytä sanelukenttää: napauta sitä ja paina näppäimistön 🎙."); } }, 4000);
-  } catch (e) { micUi(false); openDictation("Puheohjausta ei voitu käynnistää – käytä sanelua."); }
+    micUi(true); startRec(); info("Käynnistetään mikrofonia…", true);
+    setTimeout(() => { if (listening && !started) { try { rec.abort(); } catch (e) {} micUi(false); useLocal = true; loadASR().catch(() => {}); info("Selaimen puheentunnistus ei käynnistynyt. Vaihdettiin laitteen omaan – napauta mikrofonia uudelleen."); } }, 4000);
+  } catch (e) { micUi(false); useLocal = true; startLocal(); }
 };
+if (useLocal) setTimeout(() => loadASR().catch(() => {}), 2500);
 
 // Takka-animaatio
 const canvas = $("fire"), ctx = canvas.getContext("2d");
