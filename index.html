@@ -70,9 +70,12 @@ html,body{height:100%;background:#050505;color:var(--fg);font-family:system-ui,-
 .sl{font-size:max(11px,1.9cqmin);color:var(--muted);max-width:max(64px,14cqmin);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .story.cur .sl{color:var(--fg);font-weight:600}
 .tbtns{display:flex;gap:1.2cqw;align-items:center}
-#micFab{width:max(44px,8cqmin);height:max(44px,8cqmin);border-radius:50%;border:1px solid #3a352f;background:#221e19;color:#fff;font-size:max(20px,3.8cqmin);cursor:pointer}
-#micFab.on{background:#ff8a2a;border-color:#ff8a2a;box-shadow:0 0 0 6px rgba(255,138,42,.25);animation:pulse 1.4s ease-in-out infinite}
-@keyframes pulse{50%{box-shadow:0 0 0 14px rgba(255,138,42,0)}}
+.tabbar .micTab{color:var(--fg)}
+.micDot{display:flex;align-items:center;justify-content:center;width:max(52px,9.5cqmin);height:max(52px,9.5cqmin);border-radius:50%;background:var(--accent);margin-top:-3.5cqmin;box-shadow:0 0 0 max(4px,.8cqmin) var(--bg)}
+.tabbar .micTab .micDot svg{stroke:#1b1008;width:55%;height:55%}
+.micTab.on .micDot{background:#e8456b;animation:pulse 1.2s ease-in-out infinite}
+.micTab.on .micDot svg{stroke:#fff}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 max(4px,.8cqmin) var(--bg),0 0 0 0 rgba(232,69,107,.5)}50%{box-shadow:0 0 0 max(4px,.8cqmin) var(--bg),0 0 0 14px rgba(232,69,107,0)}}
 .fsbtn{width:44px;height:44px;border-radius:50%;background:transparent;color:#7d7368;border:1px solid #2f2a24;font:600 18px system-ui;cursor:pointer}
 .content{position:absolute;left:0;right:0;top:19cqmin;bottom:12cqmin}
 .tabbar{position:absolute;left:0;right:0;bottom:0;height:12cqmin;display:flex;justify-content:space-around;align-items:center;border-top:1px solid #1f1c19;background:var(--bg);z-index:4;padding:0 2cqw}
@@ -104,7 +107,6 @@ html,body{height:100%;background:#050505;color:var(--fg);font-family:system-ui,-
     <header class="topbar">
       <div class="stories" id="stories" aria-label="Reseptit"></div>
       <div class="tbtns">
-        <button id="micFab" aria-label="Puheohjaus" title="Puheohjaus">🎤</button>
         <button class="fsbtn" id="toggle" aria-label="Näytä ohjain" title="Näytä ohjain">⇤</button>
       </div>
     </header>
@@ -149,7 +151,7 @@ html,body{height:100%;background:#050505;color:var(--fg);font-family:system-ui,-
       <button id="dictX" aria-label="Sulje sanelu">✕</button>
     </div>
     </div>
-    <nav class="tabbar" aria-label="Valikko"><button data-view="resepti" aria-label="Resepti"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg><span>Resepti</span></button><button data-view="takka" aria-label="Takka"><svg viewBox="0 0 24 24"><path d="M12 22c4 0 7-2.7 7-6.6 0-3.2-2.2-5.6-4-7.4-.3 2-1.3 3.2-2.5 3.6C13 8 11.5 5 9 2c.2 3.3-2 5.6-3.6 7.6A8.8 8.8 0 0 0 5 15.4C5 19.3 8 22 12 22z"/></svg><span>Takka</span></button><button data-view="ajastin" aria-label="Ajastin"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6M12 2v3"/></svg><span>Ajastin</span></button><button data-view="kello" aria-label="Kello"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Kello</span></button><button data-view="asetukset" aria-label="Asetukset"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Asetukset</span></button></nav>
+    <nav class="tabbar" aria-label="Valikko"><button data-view="resepti" aria-label="Resepti"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg><span>Resepti</span></button><button data-view="takka" aria-label="Takka"><svg viewBox="0 0 24 24"><path d="M12 22c4 0 7-2.7 7-6.6 0-3.2-2.2-5.6-4-7.4-.3 2-1.3 3.2-2.5 3.6C13 8 11.5 5 9 2c.2 3.3-2 5.6-3.6 7.6A8.8 8.8 0 0 0 5 15.4C5 19.3 8 22 12 22z"/></svg><span>Takka</span></button><button id="micFab" class="micTab" aria-label="Puheohjaus"><span class="micDot"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/></svg></span><span>Puhu</span></button><button data-view="ajastin" aria-label="Ajastin"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6M12 2v3"/></svg><span>Ajastin</span></button><button data-view="kello" aria-label="Kello"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Kello</span></button><button data-view="asetukset" aria-label="Asetukset"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Asetukset</span></button></nav>
   </main>
 
 <style>
@@ -392,7 +394,8 @@ const ERR = {
   "service-not-allowed": "Puheentunnistus ei ole käytössä. iPhonessa ja iPadissa kytke päälle Asetukset → Siri (ja Sanelu) ja yritä uudelleen.",
   "audio-capture": "Mikrofonia ei löytynyt.",
   "network": "Puheentunnistus vaatii nettiyhteyden.",
-  "no-speech": "En kuullut puhetta – yritä uudelleen lähempänä."
+  "no-speech": "En kuullut puhetta – yritä uudelleen lähempänä.",
+  "language-not-supported": "Suomen kielen puheentunnistus ei ole käytettävissä tällä laitteella."
 };
 function stopMic(msg) {
   setSw($("swMic"), false);
@@ -400,21 +403,33 @@ function stopMic(msg) {
   $("micFab").classList.remove("on");
   if (msg) info(msg);
 }
+let pending = "", handled = false;
 function startOnce() {
-  rec = new SR(); rec.lang = "fi-FI"; rec.continuous = true; rec.interimResults = false; rec.maxAlternatives = 1;
-  rec.onstart = () => { started = true; info(heard ? "Kuuntelen…" : "Kuuntelen – sano esimerkiksi ”seuraava”."); };
-  rec.onresult = e => { for (let i = e.resultIndex || 0; i < e.results.length; i++) { const r = e.results[i]; if (r.isFinal) { heard = true; handleSpeech(r[0].transcript.trim()); } } };
+  pending = ""; handled = false;
+  rec = new SR(); rec.lang = "fi-FI"; rec.continuous = false; rec.interimResults = true; rec.maxAlternatives = 1;
+  rec.onstart = () => { started = true; info("Kuuntelen – sano komento, esim. \u201dseuraava\u201d", true); };
+  rec.onresult = e => {
+    let txt = "", fin = false;
+    for (let i = 0; i < e.results.length; i++) { txt += e.results[i][0].transcript; if (e.results[i].isFinal) fin = true; }
+    pending = txt.trim();
+    if (pending) info("\u2026 " + pending, true);
+    if (fin && pending && !handled) { handled = true; heard = true; handleSpeech(pending); try { rec.stop(); } catch (x) {} }
+  };
   rec.onerror = e => {
-    if (e.error === "no-speech" || e.error === "aborted") return;
+    if (e.error === "aborted") return;
+    if (e.error === "no-speech") { stopMic("En kuullut komentoa – napauta Puhu ja yritä uudelleen."); return; }
     stopMic(); $("dict").classList.add("show");
     info((ERR[e.error] || "Virhe puheentunnistuksessa: " + e.error) + " Voit käyttää alla olevaa sanelukenttää.");
   };
-  rec.onend = () => { if (listening) setTimeout(() => { if (listening) { try { startOnce(); } catch (e) { stopMic("Puheohjaus pysähtyi – paina mikrofonia uudelleen."); } } }, 250); };
+  rec.onend = () => {
+    if (pending && !handled) { handled = true; heard = true; handleSpeech(pending); }
+    if (listening) { listening = false; setSw($("swMic"), false); $("micFab").classList.remove("on"); if (!pending) info("Napauta Puhu ja sano komento."); }
+  };
   rec.start();
 }
 function toggleMic() {
   if (!SR || IOS_OTHER) return openDictation(IOS_OTHER ? "Tämä selain ei tue suoraa puheohjausta. Paina näppäimistön 🎙 ja sano komento – Safarissa 🎤 toimii yhdellä napautuksella." : null);
-  if (listening) return stopMic("Puheohjaus pois päältä.");
+  if (listening) { try { rec.stop(); } catch (e) {} return; }
   try {
     listening = true; started = false; unlockAudio(); startOnce(); setSw($("swMic"), true);
     $("micFab").classList.add("on");
